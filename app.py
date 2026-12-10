@@ -1,7 +1,7 @@
 """Run from repository root: python -m streamlit run app.py"""
 import streamlit as st
 import os
-from ui.stage import render_stage
+from ui.stage import render_stage, show_dialogue_stage
 from ui.inspector import render_inspector
 from ui.presentation import new_game, portrait_path, recommendation
 from ai.orders import interpret, execute, legal_orders
@@ -46,18 +46,19 @@ if st.session_state.opening_step<len(opening):
     st.subheader('The summoning · Black Dominion HQ')
     portrait=portrait_path(speaker.lower())
     stage=render_stage('headquarters',speaker.lower())
-    if stage is not None: st.image(stage,width=800)
-    art, dialogue=st.columns([1,2],vertical_alignment='center')
+    if stage is not None: show_dialogue_stage(stage,speaker,line)
+    art, dialogue=st.columns([1,2],vertical_alignment='center') if stage is None else (st.container(),st.container())
     with art:
         if stage is not None: pass
         elif portrait is not None: st.image(str(portrait),width=220)
         else: st.markdown('### '+speaker)
     with dialogue:
         st.caption(f'Scene {st.session_state.opening_step+1} of {len(opening)}')
-        st.chat_message('assistant').write('**'+speaker+':** '+line)
-        if st.button('Continue story'):
+        if stage is None: st.chat_message('assistant').write('**'+speaker+':** '+line)
+        next_col, skip_col=st.columns(2)
+        if next_col.button('Continue story'):
             st.session_state.opening_step+=1;st.rerun()
-        if st.button('Skip introduction'):
+        if skip_col.button('Skip introduction'):
             st.session_state.opening_step=len(opening);st.rerun()
     st.stop()
 st.caption('Mission: A Crown for a Clown · Steal the royal crown and return to headquarters.')
