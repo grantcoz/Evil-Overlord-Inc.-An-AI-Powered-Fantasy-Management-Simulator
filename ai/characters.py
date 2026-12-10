@@ -1,4 +1,5 @@
-import json, os, re
+import json, os, time
+from ai.llm_provider import generate
 from pathlib import Path
 from game.advisors import retrieve
 from dialogue.hybrid import respond, TOPICS
@@ -9,13 +10,15 @@ def talk(name,text,state,history=()):
     p=PROFILES[name]; lore=retrieve(text)
     base=respond(name,text=text)['reply'] if name in TOPICS else p['fallback']
     result={'reply':base,'emotion':'neutral','mode':'offline','sources':[k for k,v in lore]}
-    if not os.getenv('OPENAI_API_KEY'): return result
+    if os.getenv('LLM_PROVIDER','ollama')=='offline': return result
+    start=time.monotonic()
     try:
-        from openai import OpenAI
-        client=OpenAI(timeout=12,max_retries=0)
-        prompt=f"Roleplay {p['name']}: {p['persona']}. Never claim to change state. Unknown lore stays unknown. Return JSON with reply and emotion from {EMOTIONS}. Context: {state.location}, gold {state.gold}, flags {sorted(state.flags)}. Lore: {lore}."
-        r=client.chat.completions.create(model=os.getenv('MODEL_'+name.upper(),os.getenv('OPENAI_MODEL','gpt-4o-mini')),messages=[{'role':'system','content':prompt}]+list(history)[-6:]+[{'role':'user','content':text}],response_format={'type':'json_object'})
-        d=json.loads(r.choices[0].message.content)
-        if isinstance(d.get('reply'),str): result.update(reply=d['reply'][:1500],emotion=d.get('emotion') if d.get('emotion') in EMOTIONS else 'neutral',mode='LLM')
-    except Exception: result['mode']='offline fallback'
+        prompt=f"Roleplay {p['name']}: {p['persona']}. The player was summoned by mistake to replace the missing overlord. Never invent established facts, statistics, items, or quest outcomes. Unknown lore stays unknown. Never claim to change game state. Stay in character; no word counts or analysis. Return only JSON with reply (under 100 words) and emotion from {EMOTIONS}. Context: {state.location}, gold {state.gold}, flags {sorted(state.flags)}. Lore: {lore}."
+        raw,mode=generate([{'role':'system','content':prompt}]+list(history)[-6:]+[{'role':'user','content':text}],name)
+        d=json.loads(raw)
+        if not isinstance(d.get('reply'),str) or not d['reply'].strip(): raise ValueError('Invalid dialogue response')
+        result.update(reply=d['reply'][:1500],emotion=d.get('emotion') if d.get('emotion') in EMOTIONS else 'neutral',mode=mode)
+    except Exception as exc:
+        result.update(mode='offline fallback',error=type(exc).__name__)
+    result['latency_ms']=round((time.monotonic()-start)*1000)
     return result
