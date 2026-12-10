@@ -3,6 +3,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import RLock
 import json, os, webbrowser
+from urllib.parse import urlsplit
+from threading import Timer
 from ui.presentation import new_game, portrait_path, recommendation
 from ai.characters import PROFILES
 from ai.orders import legal_orders, interpret, execute
@@ -85,6 +87,7 @@ class Handler(SimpleHTTPRequestHandler):
     def send_json(self,data,status=200):
         b=json.dumps(data,default=str).encode();self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b)
     def do_GET(self):
+        self.path=urlsplit(self.path).path
         if self.path=='/api/state':
             with lock:self.send_json(snapshot())
         elif self.path=='/':self.path='/ui/immersive.html';super().do_GET()
@@ -99,5 +102,12 @@ class Handler(SimpleHTTPRequestHandler):
             with lock:self.send_json(command(d))
         except Exception as e:self.send_json({'error':str(e)},400)
 if __name__=='__main__':
-    print('Open http://127.0.0.1:8765')
-    ThreadingHTTPServer(('127.0.0.1',8765),Handler).serve_forever()
+    if not (ROOT/'ui'/'immersive.html').is_file():
+        raise SystemExit('Missing ui/immersive.html; check your Git checkout.')
+    with ThreadingHTTPServer(('127.0.0.1',8765),Handler) as server:
+        print('Open http://127.0.0.1:8765/', flush=True)
+        Timer(0.3, lambda: webbrowser.open('http://127.0.0.1:8765/')).start()
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print('\nServer stopped.')
