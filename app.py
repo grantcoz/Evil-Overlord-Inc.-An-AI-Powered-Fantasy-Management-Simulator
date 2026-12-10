@@ -30,7 +30,7 @@ if st.sidebar.button('New game'):
 gm=st.session_state.gm
 if 'talk' not in st.session_state: st.session_state.talk=None
 s=gm.state
-st.title('🏰 Evil Overlord Inc.')
+st.markdown('## 🏰 Evil Overlord Inc.')
 st.caption('Part I: The Worst Overlord Ever · A Crown for a Clown · presentation demo')
 opening=[
     ('Archibald','Ah! You are awake. The succession ritual was a triumph. Except for the part where I summoned the wrong person.'),
@@ -56,7 +56,7 @@ if st.session_state.opening_step<len(opening):
         if st.button('Skip introduction'):
             st.session_state.opening_step=len(opening);st.rerun()
     st.stop()
-st.info('Objective: steal the royal crown and return to headquarters.')
+st.caption('Mission: A Crown for a Clown · Steal the royal crown and return to headquarters.')
 if s.won:
     st.markdown('## 👑 A Crown for a Clown — Victory')
     st.success('You returned to Black Dominion HQ with the royal crown. Part I complete!')
@@ -67,16 +67,17 @@ if s.won:
 if st.sidebar.button('Save locally'):gm.save('savegame.json')
 if Path('savegame.json').exists() and st.sidebar.button('Load local save'):
     st.session_state.gm=GameMaster.load('savegame.json');st.session_state.talk=None;st.session_state.pending_order=None;st.rerun()
-provider=st.sidebar.selectbox('Dialogue provider',['ollama','offline','openai'])
-os.environ['LLM_PROVIDER']=provider
-if provider=='ollama':
-    os.environ['OLLAMA_MODEL']=st.sidebar.selectbox('Local model',['qwen3:4b','qwen3:8b'])
+with st.sidebar.expander('AI settings'):
+    provider=st.selectbox('Dialogue provider',['ollama','offline','openai'])
+    os.environ['LLM_PROVIDER']=provider
+    if provider=='ollama':
+        os.environ['OLLAMA_MODEL']=st.selectbox('Local model',['qwen3:4b','qwen3:8b'])
 from ui.panels import scene, exploration, advisors, journal, lab
 st.subheader(LOCATIONS[s.location][0])
 st.caption(LOCATIONS[s.location][1]+' · '+str(gm.clock))
-for col,label,value in zip(st.columns(3),('Gold','Suspicion','Turn'),(s.gold,s.suspicion,s.turn)):
-    col.metric(label,value)
-page=st.radio('Navigate',['Scene','Explore','Advisors','Journal','AI Lab'],horizontal=True,label_visibility='collapsed')
+st.markdown(f'**Gold:** {s.gold}　 ·　 **Suspicion:** {s.suspicion}　 ·　 **Turn:** {s.turn}')
+pages=['Scene','Explore','Advisors','Journal','AI Lab']
+page=st.segmented_control('Navigate',pages,default='Scene',selection_mode='single',label_visibility='collapsed') or 'Scene'
 if page=='Scene': scene(gm,provider)
 elif page=='Explore': exploration(gm,provider)
 elif page=='Advisors': advisors(gm,mode)
