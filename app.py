@@ -1,6 +1,7 @@
 """Run from repository root: python -m streamlit run app.py"""
 import streamlit as st
 import os
+from ai.orders import interpret, execute, legal_orders
 from game.part1 import LOCATIONS, available, apply, event, Part1State, plan
 from dialogue.hybrid import TOPICS, respond
 from game.advisors import negotiate, retrieve
@@ -56,6 +57,23 @@ with left:
             from ui.scenes import render_scene
             st.image(render_scene(),use_container_width=True)
         except (FileNotFoundError,ImportError): pass
+    st.markdown('#### Give an order')
+    order=st.text_input('Describe one action',placeholder='Travel to Main Square')
+    if st.button('Interpret order',disabled=not order.strip() or provider=='offline' or s.won):
+        st.session_state.pending_order=None
+        try:
+            with st.spinner('Interpreting order...'):
+                st.session_state.pending_order=interpret(gm,order)
+            if not st.session_state.pending_order: st.info('No matching available action. Try a single action from the menu.')
+        except Exception as exc: st.warning('Order interpretation failed: '+type(exc).__name__)
+    pending=st.session_state.get('pending_order')
+    if pending in legal_orders(gm):
+        st.info('Proposed action: '+legal_orders(gm)[pending])
+        if st.button('Confirm order'):
+            st.session_state.pending_order=None
+            execute(gm,pending);st.rerun()
+        if st.button('Cancel order'):
+            st.session_state.pending_order=None;st.rerun()
     st.markdown('#### Explore and act')
     for action,label,_ in available(s):
         if st.button(label+f' ({gm.probability(action):.0%})',key='act_'+action,disabled=s.won or (action=='scout' and gm.assignment is not None)):
@@ -107,37 +125,39 @@ with right:
     st.metric('Gold',s.gold);st.metric('Suspicion',s.suspicion);st.metric('Turn',s.turn)
     st.write('**Inventory:** '+(', '.join(s.inventory) or 'Empty'))
     st.write('**Known opportunities:** '+(', '.join(sorted(s.flags)) or 'None yet'))
-    st.markdown('#### 🧠 Mordecai’s AI Inspector')
-    algorithm=st.selectbox('Search algorithm',['bfs','dfs','ucs','astar'],format_func=lambda x:{'bfs':'BFS (fewest actions)','dfs':'DFS (depth first)','ucs':'UCS (lowest cost)','astar':'A* (relaxed distance heuristic)'}[x])
-    if st.button('Calculate heist plan'):
-        result=plan(s,algorithm)
-        if result:
-            st.write(' → '.join(result['actions']))
-            st.json({'total_cost':result['cost'],'nodes_expanded':result['expanded'],'runtime_ms':round(result['ms'],3),'steps':len(result['actions'])})
-        else: st.warning('No plan found from this state.')
-    st.caption('A* estimates remaining travel plus minimum entry, theft and escape costs. All results are computed live.')
-    if st.button('Compare all four algorithms'):
-        rows=[]
-        for alg in ('bfs','dfs','ucs','astar'):
-            r=plan(s,alg)
-            if r: rows.append({'Algorithm':alg.upper(),'Actions':len(r['actions']),'Cost':r['cost'],'Expanded':r['expanded'],'ms':round(r['ms'],3)})
-        st.table(rows)
-    if st.button('Risk-aware search'):st.write(gm.risk_plan())
-    if st.button("Evaluate contingency policies"):st.write(gm.contingency())
-    with st.expander("NPC goals and relationships"):st.json(gm.social)
-    if st.button('Compare risk-aware plans'):
-        st.write(gm.advise())
-    with st.expander('Gribble: Bayesian negotiation lab'):
-        offer=st.slider('Offer for disguise',15,40,25)
-        accepted=st.number_input('Observed acceptances at this tier',0,100,0)
-        rejected=st.number_input('Observed rejections at this tier',0,100,0)
-        n=negotiate(offer,accepted,rejected)
-        st.metric('Posterior acceptance probability',f"{n['probability']:.1%}")
-        st.write('Expected profit:',round(n['expected_profit'],2),'gold')
-        st.caption('Illustrative prior; lab only, does not change inventory or gold.')
-    with st.expander('Archibald: lore retrieval lab'):
-        q=st.text_input('Ask about the world','What happened to the Dark Lord?')
-        for k,v in retrieve(q): st.write('**'+k+'**: '+v)
-        st.caption('Local lexical retrieval, not LLM generation.')
+    show_inspector=st.checkbox('Show AI inspector',value=False)
+    if show_inspector:
+        st.markdown('#### 🧠 Mordecai’s AI Inspector')
+        algorithm=st.selectbox('Search algorithm',['bfs','dfs','ucs','astar'],format_func=lambda x:{'bfs':'BFS (fewest actions)','dfs':'DFS (depth first)','ucs':'UCS (lowest cost)','astar':'A* (relaxed distance heuristic)'}[x])
+        if st.button('Calculate heist plan'):
+            result=plan(s,algorithm)
+            if result:
+                st.write(' → '.join(result['actions']))
+                st.json({'total_cost':result['cost'],'nodes_expanded':result['expanded'],'runtime_ms':round(result['ms'],3),'steps':len(result['actions'])})
+            else: st.warning('No plan found from this state.')
+        st.caption('A* estimates remaining travel plus minimum entry, theft and escape costs. All results are computed live.')
+        if st.button('Compare all four algorithms'):
+            rows=[]
+            for alg in ('bfs','dfs','ucs','astar'):
+                r=plan(s,alg)
+                if r: rows.append({'Algorithm':alg.upper(),'Actions':len(r['actions']),'Cost':r['cost'],'Expanded':r['expanded'],'ms':round(r['ms'],3)})
+            st.table(rows)
+        if st.button('Risk-aware search'):st.write(gm.risk_plan())
+        if st.button("Evaluate contingency policies"):st.write(gm.contingency())
+        with st.expander("NPC goals and relationships"):st.json(gm.social)
+        if st.button('Compare risk-aware plans'):
+            st.write(gm.advise())
+        with st.expander('Gribble: Bayesian negotiation lab'):
+            offer=st.slider('Offer for disguise',15,40,25)
+            accepted=st.number_input('Observed acceptances at this tier',0,100,0)
+            rejected=st.number_input('Observed rejections at this tier',0,100,0)
+            n=negotiate(offer,accepted,rejected)
+            st.metric('Posterior acceptance probability',f"{n['probability']:.1%}")
+            st.write('Expected profit:',round(n['expected_profit'],2),'gold')
+            st.caption('Illustrative prior; lab only, does not change inventory or gold.')
+        with st.expander('Archibald: lore retrieval lab'):
+            q=st.text_input('Ask about the world','What happened to the Dark Lord?')
+            for k,v in retrieve(q): st.write('**'+k+'**: '+v)
+            st.caption('Local lexical retrieval, not LLM generation.')
     st.markdown('#### Recent events')
     for item in reversed(s.log[-6:]): st.caption('• '+item)
