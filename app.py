@@ -1,6 +1,7 @@
 """Run from repository root: python -m streamlit run app.py"""
 import streamlit as st
 import os
+from ui.stage import render_stage
 from ui.inspector import render_inspector
 from ui.presentation import new_game, portrait_path, recommendation
 from ai.orders import interpret, execute, legal_orders
@@ -44,9 +45,12 @@ if st.session_state.opening_step<len(opening):
     speaker,line=opening[st.session_state.opening_step]
     st.subheader('The summoning · Black Dominion HQ')
     portrait=portrait_path(speaker.lower())
+    stage=render_stage('headquarters',speaker.lower())
+    if stage is not None: st.image(stage,width=800)
     art, dialogue=st.columns([1,2],vertical_alignment='center')
     with art:
-        if portrait is not None: st.image(str(portrait),width=220)
+        if stage is not None: pass
+        elif portrait is not None: st.image(str(portrait),width=220)
         else: st.markdown('### '+speaker)
     with dialogue:
         st.caption(f'Scene {st.session_state.opening_step+1} of {len(opening)}')
