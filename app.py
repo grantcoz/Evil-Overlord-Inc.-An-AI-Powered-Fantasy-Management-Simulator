@@ -16,7 +16,24 @@ if 'talk' not in st.session_state: st.session_state.talk=None
 s=gm.state
 st.title('🏰 Evil Overlord Inc.')
 st.caption('Part I: The Worst Overlord Ever · A Crown for a Clown · presentation demo')
-st.info('You were summoned by mistake. Your predecessor is missing. The royal crown would make an excellent employee-morale initiative.')
+opening=[
+    ('Archibald','Ah! You are awake. The succession ritual was a triumph. Except for the part where I summoned the wrong person.'),
+    ('Mordecai','Our previous Overlord vanished. Congratulations: you are now in charge. I have prepared several contingency plans, including one for your inevitable confusion.'),
+    ('Gribble','Welcome, boss! Disguises, supplies, questionable discounts. All available at perfectly reasonable prices.'),
+    ('Veyra','I scout things. Usually eventually. If you want the royal crown, we should probably start with the castle.'),
+    ('Mordecai','Your first objective: acquire the royal crown and return to headquarters. Try not to bankrupt us.')
+]
+if 'opening_step' not in st.session_state: st.session_state.opening_step=0
+if st.session_state.opening_step<len(opening):
+    speaker,line=opening[st.session_state.opening_step]
+    st.subheader('The summoning · Black Dominion HQ')
+    st.chat_message('assistant').write('**'+speaker+':** '+line)
+    if st.button('Continue story'):
+        st.session_state.opening_step+=1;st.rerun()
+    if st.button('Skip introduction'):
+        st.session_state.opening_step=len(opening);st.rerun()
+    st.stop()
+st.info('Objective: steal the royal crown and return to headquarters.')
 if s.won:
     st.success('🎉 You stole the crown and escaped! Part I prototype complete.')
     if st.button('Start over'):
@@ -69,10 +86,13 @@ with left:
     options=TOPICS.get(character,[])
     selected=st.selectbox('Suggested topic',['Free-form input']+[label for _,label in options])
     custom=st.text_input('Or say anything')
-    if st.button('Speak'):
+    if st.button('Speak',disabled=selected=='Free-form input' and not custom.strip()):
         text=custom if selected=='Free-form input' else selected
         with st.spinner('Generating dialogue...'):
             st.session_state.talk=(character,gm.speak(character,text))
+    with st.expander('Conversation history'):
+        for message in gm.memory.get(character,[]):
+            st.chat_message(message['role']).write(message['content'])
     if st.session_state.talk and st.session_state.talk[0] in profiles:
         name,reply=st.session_state.talk
         portrait=Path('assets/characters')/name/(reply['emotion']+'.png')
