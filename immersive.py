@@ -66,7 +66,7 @@ def command(d):
         if step>=len(opening):raise ValueError('Introduction already complete')
         choice=str(d.get('choice',''))
         reactions_by_speaker={
-            'archibald': {'ask': "My succession spell summoned you instead of its intended target. A minor technicality!", 'accept': "Splendid! I shall call this a successful experiment.", 'skeptical': "Ridiculous? Certainly. Impossible? Apparently not."},
+            'archibald': {'ask': "My summoning spell brought you here instead of its intended target. A minor technicality!", 'accept': "Splendid! I shall call this a successful experiment.", 'skeptical': "Ridiculous? Certainly. Impossible? Apparently not."},
             'mordecai': {'ask': "The former Overlord vanished. I have no reliable intelligence on his whereabouts.", 'accept': "Excellent. We can begin planning immediately.", 'skeptical': "Your objection is noted. Unfortunately, our alternatives are worse."},
             'gribble': {'ask': "The old boss disappeared, and business has been terrible ever since.", 'accept': "Wonderful! Shall I open a company account in your name?", 'skeptical': "Ridiculous is our business model, boss."},
             'veyra': {'ask': "Nobody knows where the old boss went. Believe me, I've looked.", 'accept': "Fine by me. Just give me a little notice before the next disaster.", 'skeptical': "Finally, someone around here with common sense."}
