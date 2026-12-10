@@ -30,12 +30,17 @@ if st.session_state.opening_step<len(opening):
     speaker,line=opening[st.session_state.opening_step]
     st.subheader('The summoning · Black Dominion HQ')
     portrait=Path('assets/characters')/speaker.lower()/'neutral.png'
-    if portrait.exists(): st.image(str(portrait),width=260)
-    st.chat_message('assistant').write('**'+speaker+':** '+line)
-    if st.button('Continue story'):
-        st.session_state.opening_step+=1;st.rerun()
-    if st.button('Skip introduction'):
-        st.session_state.opening_step=len(opening);st.rerun()
+    art, dialogue=st.columns([1,2],vertical_alignment='center')
+    with art:
+        if portrait.exists(): st.image(str(portrait),width=220)
+        else: st.markdown('### '+speaker)
+    with dialogue:
+        st.caption(f'Scene {st.session_state.opening_step+1} of {len(opening)}')
+        st.chat_message('assistant').write('**'+speaker+':** '+line)
+        if st.button('Continue story'):
+            st.session_state.opening_step+=1;st.rerun()
+        if st.button('Skip introduction'):
+            st.session_state.opening_step=len(opening);st.rerun()
     st.stop()
 st.info('Objective: steal the royal crown and return to headquarters.')
 if s.won:
