@@ -4,7 +4,7 @@
 
 **Evil Overlord Inc.** is a comedic, AI-powered fantasy strategy and management RPG being developed as a **solo CPSC 481: Artificial Intelligence project**. The player is an ordinary person accidentally summoned as the successor to a missing Dark Lord. They inherit a failing villainous organization and must manage unreliable but talented advisors, scarce resources, and increasingly ridiculous missions.
 
-**Status:** In development. This README distinguishes the existing visual prototype from planned gameplay and AI systems.
+**Current status (December 2026):** A playable Part I crown-heist vertical slice exists with an immersive local browser UI and a Streamlit fallback. Later chapters and many roadmap features remain planned.
 
 ## Story and Gameplay
 
@@ -140,7 +140,7 @@ Evil-Overlord-Inc/
 
 This reflects the reported repository layout, not a claim that all modules contain finished implementations. `ai/henchman.py` is an existing filename and may be adapted for Veyra rather than creating a separate henchman character.
 
-## Getting Started
+## Run the playable presentation build\n\nFrom the repository root:\n\n```bash\npython -m pip install -r requirements.txt\npython -m pytest -q\npython immersive.py\n```\n\nOpen http://127.0.0.1:8765/ if the browser does not open automatically. The optional AI inspector expands from the header. Presentation mode uses seed 42; Normal uses a random seed. In Settings, select dialogue provider **ollama** with **qwen3:4b** or **qwen3:8b**, or **offline** to avoid requiring a model. Install Ollama and pull your chosen model separately if using local LLM generation. The browser frontend uses the Python standard library HTTP server and is meant for **localhost single-player use**, not public deployment.\n\nFor the alternative Streamlit interface, run `python -m streamlit run app.py`. For the timed gameplay recording and evaluation guide, see [presentation/DEMO_AND_SPEAKER_NOTES.md](presentation/DEMO_AND_SPEAKER_NOTES.md).\n\n## Historical design notes\n\nThe sections below preserve the original design roadmap; references to *planned* systems may have since been implemented in the playable vertical slice.\n\n## Getting Started
 
 From the project root, create or activate a Python virtual environment and install dependencies:
 
