@@ -125,6 +125,10 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*a,**kw):super().__init__(*a,directory=str(ROOT),**kw)
     def send_json(self,data,status=200):
         b=json.dumps(data,default=str).encode();self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(b)));self.end_headers();self.wfile.write(b)
+    def end_headers(self):
+        if self.path in ('/', '/ui/immersive.html'):
+            self.send_header('Cache-Control', 'no-store')
+        super().end_headers()
     def do_GET(self):
         self.path=urlsplit(self.path).path
         if self.path=='/api/state':
