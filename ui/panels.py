@@ -1,6 +1,6 @@
 """Gameplay panels; engine remains authoritative."""
 import streamlit as st
-from ui.stage import render_stage
+from ui.stage import render_stage, show_dialogue_stage
 from game.part1 import LOCATIONS, available
 from dialogue.hybrid import TOPICS
 from ai.characters import PROFILES
@@ -18,10 +18,11 @@ def scene(gm, provider):
     current=st.session_state.get('talk')
     emotion=current[1]['emotion'] if current and current[0]==character else 'neutral'
     stage=render_stage(s.location,character,emotion)
-    if stage is not None: st.image(stage,width=800)
+    reply=current[1] if current and current[0]==character else None
+    if stage is not None: show_dialogue_stage(stage,profiles[character]['name'],reply['reply'] if reply else 'Choose a topic or begin a conversation.')
     art, speech=st.columns([1,3],vertical_alignment='center') if stage is None else (st.container(),st.container())
     with speech:
-        st.subheader(profiles[character]['name'])
+        if stage is None: st.subheader(profiles[character]['name'])
         selected=st.selectbox('Suggested topic',['Free-form input']+[label for _,label in options],key='topic_'+character)
         custom=st.text_input('Or say anything',key='say_'+character)
         if st.button('Speak',disabled=selected=='Free-form input' and not custom.strip()):
@@ -31,8 +32,9 @@ def scene(gm, provider):
             st.rerun()
         current=st.session_state.get('talk')
         reply=current[1] if current and current[0]==character else None
-        with st.container(border=True):
-            st.write(reply['reply'] if reply else 'Choose a topic or begin a conversation.')
+        if stage is None:
+            with st.container(border=True):
+                st.write(reply['reply'] if reply else 'Choose a topic or begin a conversation.')
         if reply:
             st.caption(reply['emotion']+' · '+reply['mode']+(' · '+str(reply['latency_ms'])+' ms' if 'latency_ms' in reply else ''))
             if reply.get('error'): st.warning('Dialogue provider failed: '+reply['error'])
