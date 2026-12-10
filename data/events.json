@@ -4,293 +4,335 @@
     "location": "headquarters",
     "title": "Unpaid Minions",
     "weight": 30,
-    "effect": "relief"
+    "effect": "relief",
+    "description": "Minions demand overdue wages and threaten to complain to the guild."
   },
   {
     "id": "headquarters_1",
     "location": "headquarters",
     "title": "Mandatory Evil Training",
     "weight": 33,
-    "effect": "intel"
+    "effect": "intel",
+    "description": "A training exercise has gone spectacularly wrong. Its instructor offers useful intelligence for assistance."
   },
   {
     "id": "headquarters_2",
     "location": "headquarters",
     "title": "Missing Expense Report",
     "weight": 36,
-    "effect": "gold"
+    "effect": "gold",
+    "description": "A clerk has discovered unclaimed reimbursements buried in the accounts."
   },
   {
     "id": "headquarters_3",
     "location": "headquarters",
     "title": "Five More Minutes",
     "weight": 39,
-    "effect": "intel"
+    "effect": "intel",
+    "description": "Veyra has misplaced her reconnaissance notes under a pile of blankets."
   },
   {
     "id": "headquarters_4",
     "location": "headquarters",
     "title": "Summoning Circle Incident",
     "weight": 42,
-    "effect": "relief"
+    "effect": "relief",
+    "description": "A summoning circle is producing increasingly irritable household objects."
   },
   {
     "id": "headquarters_5",
     "location": "headquarters",
     "title": "Former Overlord Letter",
     "weight": 45,
-    "effect": "intel"
+    "effect": "intel",
+    "description": "An old letter offers clues about castle security, but nothing about the former lord's fate."
   },
   {
     "id": "square_0",
     "location": "square",
     "title": "Heroes Wanted",
     "weight": 30,
-    "effect": "contact"
+    "effect": "contact",
+    "description": "A recruiter is looking for discreet adventurers with flexible morals."
   },
   {
     "id": "square_1",
     "location": "square",
     "title": "Overlord Lookalike",
     "weight": 33,
-    "effect": "intel"
+    "effect": "intel",
+    "description": "A street performer dressed as the Overlord has overheard a guard briefing."
   },
   {
     "id": "square_2",
     "location": "square",
     "title": "Public Invention Disaster",
     "weight": 36,
-    "effect": "gold"
+    "effect": "gold",
+    "description": "An inventor's enchanted machine is scattering mechanical chickens across the plaza. A reward is offered for help."
   },
   {
     "id": "square_3",
     "location": "square",
     "title": "Traveling Fortune Teller",
     "weight": 39,
-    "effect": "relief"
+    "effect": "relief",
+    "description": "A fortune teller offers to distract suspicious onlookers."
   },
   {
     "id": "square_4",
     "location": "square",
     "title": "Royal Announcement",
     "weight": 42,
-    "effect": "gold"
+    "effect": "gold",
+    "description": "A royal proclamation offers a reward for assisting with public preparations."
   },
   {
     "id": "square_5",
     "location": "square",
     "title": "Pickpocket",
     "weight": 45,
-    "effect": "relief"
+    "effect": "relief",
+    "description": "A pickpocket has drawn the attention of the city watch."
   },
   {
     "id": "downtown_0",
     "location": "downtown",
     "title": "Merchant Competitor",
     "weight": 30,
-    "effect": "contact"
+    "effect": "contact",
+    "description": "A rival merchant offers an introduction to a discreet supplier."
   },
   {
     "id": "downtown_1",
     "location": "downtown",
     "title": "Counterfeit Disguise",
     "weight": 33,
-    "effect": "intel"
+    "effect": "intel",
+    "description": "A counterfeit uniform reveals details of the royal guard's clothing."
   },
   {
     "id": "downtown_2",
     "location": "downtown",
     "title": "Blacksmith Dilemma",
     "weight": 36,
-    "effect": "gold"
+    "effect": "gold",
+    "description": "A blacksmith needs help sorting a disastrous order and offers payment."
   },
   {
     "id": "downtown_3",
     "location": "downtown",
     "title": "Traveling Auction",
     "weight": 39,
-    "effect": "relief"
+    "effect": "relief",
+    "description": "An auctioneer needs someone to settle a dispute quietly."
   },
   {
     "id": "downtown_4",
     "location": "downtown",
     "title": "Tax Collector",
     "weight": 42,
-    "effect": "gold"
+    "effect": "gold",
+    "description": "A tax collector has misplaced a bag of refundable fees."
   },
   {
     "id": "downtown_5",
     "location": "downtown",
     "title": "Cursed Discount",
     "weight": 45,
-    "effect": "relief"
+    "effect": "relief",
+    "description": "A cursed sale is attracting unwanted attention."
   },
   {
     "id": "mages_0",
     "location": "mages",
     "title": "Furniture Rebellion",
     "weight": 30,
-    "effect": "contact"
+    "effect": "contact",
+    "description": "Enchanted furniture is blocking a mage's workshop. A grateful mage offers a useful introduction."
   },
   {
     "id": "mages_1",
     "location": "mages",
     "title": "Potion Mix-Up",
     "weight": 33,
-    "effect": "intel"
+    "effect": "intel",
+    "description": "A mislabeled potion shipment contains notes on castle defenses."
   },
   {
     "id": "mages_2",
     "location": "mages",
     "title": "Wizard Rivalry",
     "weight": 36,
-    "effect": "gold"
+    "effect": "gold",
+    "description": "Two wizards offer a reward to settle a magical dispute."
   },
   {
     "id": "mages_3",
     "location": "mages",
     "title": "Forbidden Book",
     "weight": 39,
-    "effect": "relief"
+    "effect": "relief",
+    "description": "A forbidden book is loudly reciting embarrassing secrets."
   },
   {
     "id": "mages_4",
     "location": "mages",
     "title": "Portal Problem",
     "weight": 42,
-    "effect": "gold"
+    "effect": "gold",
+    "description": "A portal has swallowed a merchant's delivery. A reward is offered for recovery."
   },
   {
     "id": "mages_5",
     "location": "mages",
     "title": "Apprentice Rebellion",
     "weight": 45,
-    "effect": "relief"
+    "effect": "relief",
+    "description": "Apprentices are protesting their instructor's questionable safety practices."
   },
   {
     "id": "underworld_0",
     "location": "underworld",
     "title": "Inconvenient Debt",
     "weight": 30,
-    "effect": "contact"
+    "effect": "contact",
+    "description": "A debtor offers a useful introduction in exchange for mediation."
   },
   {
     "id": "underworld_1",
     "location": "underworld",
     "title": "Rival Overlord",
     "weight": 33,
-    "effect": "intel"
+    "effect": "intel",
+    "description": "A rival villain has been boasting about castle security."
   },
   {
     "id": "underworld_2",
     "location": "underworld",
     "title": "Informant",
     "weight": 36,
-    "effect": "gold"
+    "effect": "gold",
+    "description": "An informant offers payment for a discreet errand."
   },
   {
     "id": "underworld_3",
     "location": "underworld",
     "title": "Double-Cross",
     "weight": 39,
-    "effect": "relief"
+    "effect": "relief",
+    "description": "A broker suspects a double-cross and needs a quiet resolution."
   },
   {
     "id": "underworld_4",
     "location": "underworld",
     "title": "Smuggler Favor",
     "weight": 42,
-    "effect": "gold"
+    "effect": "gold",
+    "description": "A smuggler offers payment for help with a delivery."
   },
   {
     "id": "underworld_5",
     "location": "underworld",
     "title": "Stolen Shipment",
     "weight": 45,
-    "effect": "relief"
+    "effect": "relief",
+    "description": "A missing shipment has attracted the watch's attention."
   },
   {
     "id": "tavern_0",
     "location": "tavern",
     "title": "Tavern Brawl",
     "weight": 30,
-    "effect": "contact"
+    "effect": "contact",
+    "description": "A tavern brawl threatens a potential contact."
   },
   {
     "id": "tavern_1",
     "location": "tavern",
     "title": "Drunken Guard",
     "weight": 33,
-    "effect": "intel"
+    "effect": "intel",
+    "description": "An off-duty guard is discussing castle patrols."
   },
   {
     "id": "tavern_2",
     "location": "tavern",
     "title": "Bard Ballad",
     "weight": 36,
-    "effect": "gold"
+    "effect": "gold",
+    "description": "A bard offers payment for help recovering a missing instrument."
   },
   {
     "id": "tavern_3",
     "location": "tavern",
     "title": "Veyra Tab",
     "weight": 39,
-    "effect": "relief"
+    "effect": "relief",
+    "description": "The barkeep wants Veyra's disputed tab settled quietly."
   },
   {
     "id": "tavern_4",
     "location": "tavern",
     "title": "Gambling Champion",
     "weight": 42,
-    "effect": "gold"
+    "effect": "gold",
+    "description": "A gambler offers a reward for mediating a dispute."
   },
   {
     "id": "tavern_5",
     "location": "tavern",
     "title": "Suspicious Stranger",
     "weight": 45,
-    "effect": "relief"
+    "effect": "relief",
+    "description": "A stranger is asking uncomfortable questions about your organization."
   },
   {
     "id": "castle_gate_0",
     "location": "castle_gate",
     "title": "Unexpected Inspection",
     "weight": 30,
-    "effect": "intel"
+    "effect": "intel",
+    "description": "An inspection reveals details of the guard rotation."
   },
   {
     "id": "castle_gate_1",
     "location": "castle_gate",
     "title": "Royal Banquet",
     "weight": 33,
-    "effect": "contact"
+    "effect": "contact",
+    "description": "A banquet organizer needs discreet assistance and offers an introduction."
   },
   {
     "id": "castle_gate_2",
     "location": "castle_gate",
     "title": "Treasury Audit",
     "weight": 36,
-    "effect": "gold"
+    "effect": "gold",
+    "description": "An auditor offers payment for help recovering misplaced records."
   },
   {
     "id": "castle_gate_3",
     "location": "castle_gate",
     "title": "Missing Servant",
     "weight": 39,
-    "effect": "relief"
+    "effect": "relief",
+    "description": "A missing servant has caused a commotion at the gate."
   },
   {
     "id": "castle_gate_4",
     "location": "castle_gate",
     "title": "Crown Relocation Rumor",
     "weight": 42,
-    "effect": "gold"
+    "effect": "gold",
+    "description": "A messenger offers payment for delivering a sealed notice about the crown."
   },
   {
     "id": "castle_gate_5",
     "location": "castle_gate",
     "title": "King Double",
     "weight": 45,
-    "effect": "relief"
+    "effect": "relief",
+    "description": "A royal impersonator is drawing unwanted attention."
   }
 ]
