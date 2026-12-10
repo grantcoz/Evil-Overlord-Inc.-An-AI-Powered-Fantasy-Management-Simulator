@@ -43,7 +43,9 @@ def command(d):
     if op=='new':
         mode=d['mode'] if d['mode'] in ('Normal','Presentation') else 'Presentation'
         gm=new_game(mode);step=0;reply=None;pending=None;opening_reaction=None
-    elif op=='next':step=min(len(opening),step+1);opening_reaction=None
+    elif op=='next':
+        if step<len(opening):step+=1
+        opening_reaction=None
     elif op=='skip':step=len(opening);opening_reaction=None
     elif op=='intro_response':
         if step>=len(opening):raise ValueError('Introduction already complete')
