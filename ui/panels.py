@@ -1,5 +1,6 @@
 """Gameplay panels; engine remains authoritative."""
 import streamlit as st
+from ui.stage import render_stage
 from game.part1 import LOCATIONS, available
 from dialogue.hybrid import TOPICS
 from ai.characters import PROFILES
@@ -14,7 +15,11 @@ def scene(gm, provider):
     names=[n for n,p in profiles.items() if n in TOPICS or gm.positions.get(n,p['location'])==s.location]
     character=st.selectbox('Character',names,format_func=lambda n:profiles[n]['name'])
     options=TOPICS.get(character,[])
-    art, speech=st.columns([1,3],vertical_alignment='center')
+    current=st.session_state.get('talk')
+    emotion=current[1]['emotion'] if current and current[0]==character else 'neutral'
+    stage=render_stage(s.location,character,emotion)
+    if stage is not None: st.image(stage,width=800)
+    art, speech=st.columns([1,3],vertical_alignment='center') if stage is None else (st.container(),st.container())
     with speech:
         st.subheader(profiles[character]['name'])
         selected=st.selectbox('Suggested topic',['Free-form input']+[label for _,label in options],key='topic_'+character)
@@ -23,6 +28,7 @@ def scene(gm, provider):
             text=custom if selected=='Free-form input' else selected
             with st.spinner('Generating dialogue...'):
                 st.session_state.talk=(character,gm.speak(character,text))
+            st.rerun()
         current=st.session_state.get('talk')
         reply=current[1] if current and current[0]==character else None
         with st.container(border=True):
@@ -32,7 +38,8 @@ def scene(gm, provider):
             if reply.get('error'): st.warning('Dialogue provider failed: '+reply['error'])
     with art:
         portrait=portrait_path(character,reply['emotion'] if reply else 'neutral')
-        if portrait is not None: st.image(str(portrait),width=180)
+        if stage is not None: pass
+        elif portrait is not None: st.image(str(portrait),width=180)
         else: st.caption('Portrait not yet available')
     if gm.positions.get(character)==s.location and not s.won:
         with st.expander('Relationship actions'):
@@ -44,6 +51,8 @@ def scene(gm, provider):
 
 def exploration(gm, provider):
     s=gm.state
+    stage=render_stage(s.location)
+    if stage is not None: st.image(stage,width=800)
     st.markdown('#### Give an order')
     order=st.text_input('Describe one action',placeholder='Travel to Main Square')
     if st.button('Interpret order',disabled=not order.strip() or provider=='offline' or s.won):
