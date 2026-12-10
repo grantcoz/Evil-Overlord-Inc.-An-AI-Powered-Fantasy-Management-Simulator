@@ -11,6 +11,7 @@ from ai.characters import PROFILES, talk
 from pathlib import Path
 
 st.set_page_config(page_title='Evil Overlord Inc. — Part I',layout='wide',page_icon='🏰')
+st.markdown("\n<style>\n.stApp {background: radial-gradient(ellipse at top, #30203d 0%, #17121e 55%, #100e16 100%); color:#f2e6d5;}\n[data-testid=\"stHeader\"] {background:transparent;}\n[data-testid=\"stSidebar\"] {background:#201729;}\nh1,h2,h3,h4 {color:#e8c58a !important; font-family:Georgia,serif;}\n.stButton > button {background:#39263f;color:#f7e7cf;border:1px solid #9b794c;border-radius:8px;}\n.stButton > button:hover {background:#59406a;color:#fff1cf;border-color:#e8c58a;}\n[data-testid=\"stChatMessage\"] {background:#261c30;border:1px solid #80613f;border-radius:12px;padding:16px;}\n[data-testid=\"stMetric\"] {background:#241b2d;border:1px solid #68523e;border-radius:10px;padding:12px;}\n[data-testid=\"stCaptionContainer\"] {color:#c9b6ce;}\n</style>\n",unsafe_allow_html=True)
 if 'gm' not in st.session_state: st.session_state.gm=GameMaster()
 gm=st.session_state.gm
 if 'talk' not in st.session_state: st.session_state.talk=None
@@ -28,6 +29,8 @@ if 'opening_step' not in st.session_state: st.session_state.opening_step=0
 if st.session_state.opening_step<len(opening):
     speaker,line=opening[st.session_state.opening_step]
     st.subheader('The summoning · Black Dominion HQ')
+    portrait=Path('assets/characters')/speaker.lower()/'neutral.png'
+    if portrait.exists(): st.image(str(portrait),width=260)
     st.chat_message('assistant').write('**'+speaker+':** '+line)
     if st.button('Continue story'):
         st.session_state.opening_step+=1;st.rerun()
@@ -36,7 +39,10 @@ if st.session_state.opening_step<len(opening):
     st.stop()
 st.info('Objective: steal the royal crown and return to headquarters.')
 if s.won:
-    st.success('🎉 You stole the crown and escaped! Part I prototype complete.')
+    st.markdown('## 👑 A Crown for a Clown — Victory')
+    st.success('You returned to Black Dominion HQ with the royal crown. Part I complete!')
+    st.write('Mordecai: Against several thousand possible outcomes, you actually succeeded.')
+    st.write('Gribble: Excellent! Now, about my commission...')
     if st.button('Start over'):
         st.session_state.clear();st.rerun()
 if st.sidebar.button('Reset presentation demo'):
