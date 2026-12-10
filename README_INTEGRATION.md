@@ -1,0 +1,6 @@
+# Integrated VGM prototype
+Run `python -m pip install -r requirements.txt`, `python -m pytest -q`, then `python -m streamlit run app.py` from this directory.
+
+`ai/vgm.py` owns live actions, seeded randomness, encounter selection, delayed scouting, negotiation observations, and session dialogue memory. `game/part1.py` remains the deterministic rules/search baseline. `data/events.json` contains 42 authored encounter templates with generic mechanical effects. `ai/characters.py` provides optional OpenAI dialogue and offline fallback; configure OPENAI_API_KEY and OPENAI_MODEL in your environment, never in source. `game/advisors.py` supplies local lexical retrieval and Bayesian price-tier estimates. The UI exposes the controller and its history.
+
+Limitations: eight playable locations; generic engage/ignore events rather than bespoke branches; session-only memory; no full NPC scheduling, new artwork, or trained models. Risk-aware advice ranks four deterministic plans, not a stochastic policy; delayed scouting is approximated by the baseline planner. Probability coefficients are authored, not calibrated. API and interactive UI not verified. Legacy tests cover baseline behavior, not all live paths. No repository push.

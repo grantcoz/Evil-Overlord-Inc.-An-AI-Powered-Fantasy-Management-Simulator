@@ -1,0 +1,160 @@
+{
+  "headquarters": {
+    "name": "Black Dominion HQ",
+    "description": "The paperwork is more frightening than the dungeon.",
+    "links": [
+      "square",
+      "war_room",
+      "quarters",
+      "laboratory"
+    ]
+  },
+  "square": {
+    "name": "Main Square",
+    "description": "A statue of the king has been fined for loitering.",
+    "links": [
+      "headquarters",
+      "downtown",
+      "mages",
+      "underworld",
+      "tavern",
+      "castle_gate",
+      "guild",
+      "notice_board"
+    ]
+  },
+  "downtown": {
+    "name": "Downtown",
+    "description": "Merchants sell everything except reasonable warranties.",
+    "links": [
+      "square",
+      "blacksmith",
+      "tailor"
+    ]
+  },
+  "mages": {
+    "name": "Mages\u2019 Quarter",
+    "description": "The local fire code is more of a suggestion.",
+    "links": [
+      "square",
+      "library",
+      "alchemy"
+    ]
+  },
+  "underworld": {
+    "name": "Criminal Hub",
+    "description": "A place where even the shadows have aliases.",
+    "links": [
+      "square",
+      "thieves",
+      "smuggler"
+    ]
+  },
+  "tavern": {
+    "name": "The Crooked Tankard",
+    "description": "Everyone knows a secret. Nobody remembers whose.",
+    "links": [
+      "square",
+      "gambling"
+    ]
+  },
+  "castle_gate": {
+    "name": "Castle Gate",
+    "description": "Royal security is impressive from a distance.",
+    "links": [
+      "square",
+      "treasury"
+    ]
+  },
+  "treasury": {
+    "name": "Royal Treasury",
+    "description": "The crown is surprisingly unguarded once you get inside.",
+    "links": [
+      "castle_gate"
+    ]
+  },
+  "war_room": {
+    "name": "War Room",
+    "description": "A corner of the kingdom with opportunities of its own.",
+    "links": [
+      "headquarters"
+    ]
+  },
+  "quarters": {
+    "name": "Living Quarters",
+    "description": "A corner of the kingdom with opportunities of its own.",
+    "links": [
+      "headquarters"
+    ]
+  },
+  "laboratory": {
+    "name": "Arcane Laboratory",
+    "description": "A corner of the kingdom with opportunities of its own.",
+    "links": [
+      "headquarters"
+    ]
+  },
+  "guild": {
+    "name": "Adventurers Guild",
+    "description": "A corner of the kingdom with opportunities of its own.",
+    "links": [
+      "square"
+    ]
+  },
+  "notice_board": {
+    "name": "Public Notice Board",
+    "description": "A corner of the kingdom with opportunities of its own.",
+    "links": [
+      "square"
+    ]
+  },
+  "blacksmith": {
+    "name": "Blacksmith",
+    "description": "A corner of the kingdom with opportunities of its own.",
+    "links": [
+      "downtown"
+    ]
+  },
+  "tailor": {
+    "name": "Tailor and Disguise Shop",
+    "description": "A corner of the kingdom with opportunities of its own.",
+    "links": [
+      "downtown"
+    ]
+  },
+  "library": {
+    "name": "Arcane Library",
+    "description": "A corner of the kingdom with opportunities of its own.",
+    "links": [
+      "mages"
+    ]
+  },
+  "alchemy": {
+    "name": "Alchemy Shop",
+    "description": "A corner of the kingdom with opportunities of its own.",
+    "links": [
+      "mages"
+    ]
+  },
+  "thieves": {
+    "name": "Thieves Den",
+    "description": "A corner of the kingdom with opportunities of its own.",
+    "links": [
+      "underworld"
+    ]
+  },
+  "smuggler": {
+    "name": "Smugglers Passage",
+    "description": "A corner of the kingdom with opportunities of its own.",
+    "links": [
+      "underworld"
+    ]
+  },
+  "gambling": {
+    "name": "Gambling Hall",
+    "description": "A corner of the kingdom with opportunities of its own.",
+    "links": [
+      "tavern"
+    ]
+  }
+}
