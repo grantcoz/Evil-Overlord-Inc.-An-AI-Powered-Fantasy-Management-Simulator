@@ -1,0 +1,122 @@
+{
+  "mordecai": {
+    "name": "Mordecai",
+    "persona": "Undead strategist, meticulous, cursed with a thousand outcomes.",
+    "location": "headquarters",
+    "fallback": "Mordecai: Ask me about my work here."
+  },
+  "gribble": {
+    "name": "Gribble",
+    "persona": "Cunning goblin merchant, selfish but redeemable.",
+    "location": "downtown",
+    "fallback": "Gribble: Ask me about my work here."
+  },
+  "archibald": {
+    "name": "Archibald",
+    "persona": "Brilliant overconfident wizard prone to magical accidents.",
+    "location": "mages",
+    "fallback": "Archibald: Ask me about my work here."
+  },
+  "veyra": {
+    "name": "Veyra",
+    "persona": "Competent sarcastic elf scout who procrastinates.",
+    "location": "square",
+    "fallback": "Veyra: Ask me about my work here."
+  },
+  "barkeep": {
+    "name": "Bram",
+    "persona": "Dry-witted tavern keeper.",
+    "location": "tavern",
+    "fallback": "Bram: Ask me about my work here."
+  },
+  "guard": {
+    "name": "Captain Rook",
+    "persona": "Overworked royal guard.",
+    "location": "castle_gate",
+    "fallback": "Captain Rook: Ask me about my work here."
+  },
+  "fence": {
+    "name": "Nessa",
+    "persona": "Cautious underground broker.",
+    "location": "underworld",
+    "fallback": "Nessa: Ask me about my work here."
+  },
+  "keeper": {
+    "name": "Iris",
+    "persona": "Meticulous treasury custodian.",
+    "location": "treasury",
+    "fallback": "Iris: Ask me about my work here."
+  },
+  "scraps": {
+    "name": "Scraps",
+    "location": "quarters",
+    "persona": "A distinctive local professional in a dysfunctional fantasy kingdom.",
+    "fallback": "Scraps: I have enough problems without another overlord."
+  },
+  "cedric": {
+    "name": "Sir Cedric",
+    "location": "guild",
+    "persona": "A distinctive local professional in a dysfunctional fantasy kingdom.",
+    "fallback": "Sir Cedric: I have enough problems without another overlord."
+  },
+  "hilda": {
+    "name": "Hilda Ironhand",
+    "location": "blacksmith",
+    "persona": "A distinctive local professional in a dysfunctional fantasy kingdom.",
+    "fallback": "Hilda Ironhand: I have enough problems without another overlord."
+  },
+  "stitch": {
+    "name": "Madame Stitch",
+    "location": "tailor",
+    "persona": "A distinctive local professional in a dysfunctional fantasy kingdom.",
+    "fallback": "Madame Stitch: I have enough problems without another overlord."
+  },
+  "quill": {
+    "name": "Professor Quill",
+    "location": "library",
+    "persona": "A distinctive local professional in a dysfunctional fantasy kingdom.",
+    "fallback": "Professor Quill: I have enough problems without another overlord."
+  },
+  "pip": {
+    "name": "Pip",
+    "location": "alchemy",
+    "persona": "A distinctive local professional in a dysfunctional fantasy kingdom.",
+    "fallback": "Pip: I have enough problems without another overlord."
+  },
+  "silas": {
+    "name": "Silas",
+    "location": "smuggler",
+    "persona": "A distinctive local professional in a dysfunctional fantasy kingdom.",
+    "fallback": "Silas: I have enough problems without another overlord."
+  },
+  "jack": {
+    "name": "Lucky Jack",
+    "location": "gambling",
+    "persona": "A distinctive local professional in a dysfunctional fantasy kingdom.",
+    "fallback": "Lucky Jack: I have enough problems without another overlord."
+  },
+  "elara": {
+    "name": "Elara",
+    "location": "castle_gate",
+    "persona": "A distinctive local professional in a dysfunctional fantasy kingdom.",
+    "fallback": "Elara: I have enough problems without another overlord."
+  },
+  "reginald": {
+    "name": "Reginald",
+    "location": "notice_board",
+    "persona": "A distinctive local professional in a dysfunctional fantasy kingdom.",
+    "fallback": "Reginald: I have enough problems without another overlord."
+  },
+  "rookie": {
+    "name": "Recruit Bones",
+    "location": "war_room",
+    "persona": "A distinctive local professional in a dysfunctional fantasy kingdom.",
+    "fallback": "Recruit Bones: I have enough problems without another overlord."
+  },
+  "apprentice": {
+    "name": "Apprentice Fizz",
+    "location": "laboratory",
+    "persona": "A distinctive local professional in a dysfunctional fantasy kingdom.",
+    "fallback": "Apprentice Fizz: I have enough problems without another overlord."
+  }
+}
