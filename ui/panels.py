@@ -13,29 +13,34 @@ def scene(gm, provider):
     profiles={**PROFILES,**gm.dynamic_npcs}
     names=[n for n,p in profiles.items() if n in TOPICS or gm.positions.get(n,p['location'])==s.location]
     character=st.selectbox('Character',names,format_func=lambda n:profiles[n]['name'])
-    if gm.positions.get(character)==s.location and not s.won:
-        for col,kind in zip(st.columns(4),('encourage','criticize','apologize','praise')):
-            if col.button(kind.title(),key=kind):gm.relationship(character,kind);st.rerun()
     options=TOPICS.get(character,[])
-    selected=st.selectbox('Suggested topic',['Free-form input']+[label for _,label in options])
-    custom=st.text_input('Or say anything')
-    if st.button('Speak',disabled=selected=='Free-form input' and not custom.strip()):
-        text=custom if selected=='Free-form input' else selected
-        with st.spinner('Generating dialogue...'):
-            st.session_state.talk=(character,gm.speak(character,text))
+    art, speech=st.columns([1,3],vertical_alignment='center')
+    with speech:
+        st.subheader(profiles[character]['name'])
+        selected=st.selectbox('Suggested topic',['Free-form input']+[label for _,label in options],key='topic_'+character)
+        custom=st.text_input('Or say anything',key='say_'+character)
+        if st.button('Speak',disabled=selected=='Free-form input' and not custom.strip()):
+            text=custom if selected=='Free-form input' else selected
+            with st.spinner('Generating dialogue...'):
+                st.session_state.talk=(character,gm.speak(character,text))
+        current=st.session_state.get('talk')
+        reply=current[1] if current and current[0]==character else None
+        with st.container(border=True):
+            st.write(reply['reply'] if reply else 'Choose a topic or begin a conversation.')
+        if reply:
+            st.caption(reply['emotion']+' · '+reply['mode']+(' · '+str(reply['latency_ms'])+' ms' if 'latency_ms' in reply else ''))
+            if reply.get('error'): st.warning('Dialogue provider failed: '+reply['error'])
+    with art:
+        portrait=portrait_path(character,reply['emotion'] if reply else 'neutral')
+        if portrait is not None: st.image(str(portrait),width=180)
+        else: st.caption('Portrait not yet available')
+    if gm.positions.get(character)==s.location and not s.won:
+        with st.expander('Relationship actions'):
+            for col,kind in zip(st.columns(4),('encourage','criticize','apologize','praise')):
+                if col.button(kind.title(),key=kind):gm.relationship(character,kind);st.rerun()
     with st.expander('Conversation history'):
         for message in gm.memory.get(character,[]):
             st.chat_message(message['role']).write(message['content'])
-    if st.session_state.talk and st.session_state.talk[0]==character:
-        name,reply=st.session_state.talk
-        portrait=portrait_path(name,reply['emotion'])
-        art, speech=st.columns([1,3])
-        if portrait is not None: art.image(str(portrait),width=180)
-        with speech:
-            st.markdown('**'+profiles[name]['name']+'**')
-            st.write(reply['reply'])
-        st.caption(reply['emotion']+' · '+reply['mode']+(' · '+str(reply['latency_ms'])+' ms' if 'latency_ms' in reply else ''))
-        if reply.get('error'): st.warning('Dialogue provider failed: '+reply['error']+'. Check Ollama or API configuration.')
 
 def exploration(gm, provider):
     s=gm.state
@@ -57,8 +62,9 @@ def exploration(gm, provider):
         if st.button('Cancel order'):
             st.session_state.pending_order=None;st.rerun()
     st.markdown('#### Explore and act')
-    for action,label,_ in available(s):
-        if st.button(label+f' ({gm.probability(action):.0%})',key='act_'+action,disabled=s.won or (action=='scout' and gm.assignment is not None)):
+    columns=st.columns(2)
+    for i,(action,label,_) in enumerate(available(s)):
+        if columns[i%2].button(label+f' ({gm.probability(action):.0%})',key='act_'+action,disabled=s.won or (action=='scout' and gm.assignment is not None)):
             gm.act(action);st.rerun()
     if gm.pending:
         e=next(e for e in EVENTS if e['id']==gm.pending)
