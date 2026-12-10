@@ -26,6 +26,7 @@ opening=[
 step=0
 reply=None
 pending=None
+opening_reaction=None
 def snapshot():
     s=gm.state
     profiles={**PROFILES,**gm.dynamic_npcs}
@@ -35,22 +36,38 @@ def snapshot():
         p=portrait_path(n,reply[1].get('emotion','neutral') if reply and reply[0]==n else 'neutral')
         cast.append(dict(id=n,name=profiles[n]['name'],portrait='/'+p.relative_to(ROOT).as_posix() if p else None,topics=[label for _,label in TOPICS.get(n,[])],present=gm.positions.get(n)==s.location))
     bg=ROOT/'assets'/'backgrounds'/(s.location+'.jpg')
-    return dict(mode=mode,location=LOCATIONS[s.location][0],background='/'+bg.relative_to(ROOT).as_posix() if bg.exists() else None,gold=s.gold,suspicion=s.suspicion,turn=s.turn,clock=str(gm.clock),won=s.won,cast=cast,opening=opening[step] if step<len(opening) else None,reply=reply,orders=[dict(id=a,label=l,p=gm.probability(a)) for a,l in legal_orders(gm).items()],pending=pending,inventory=s.inventory,flags=sorted(s.flags),log=s.log,memory=gm.memory,quests=gm.quests,assignment=gm.assignment,event=next((e['title'] for e in EVENTS if e['id']==gm.pending),None),can_bargain=s.location=='downtown' and 'disguise' not in s.inventory and not s.won)
+    return dict(mode=mode,provider=os.getenv('LLM_PROVIDER','ollama'),model=os.getenv('OLLAMA_MODEL','qwen3:4b'),location=LOCATIONS[s.location][0],background='/'+bg.relative_to(ROOT).as_posix() if bg.exists() else None,gold=s.gold,suspicion=s.suspicion,turn=s.turn,clock=str(gm.clock),won=s.won,cast=cast,opening=opening[step] if step<len(opening) else None,opening_reaction=opening_reaction,reply=reply,orders=[dict(id=a,label=l,p=gm.probability(a)) for a,l in legal_orders(gm).items()],pending=pending,inventory=s.inventory,flags=sorted(s.flags),log=s.log,memory=gm.memory,quests=gm.quests,assignment=gm.assignment,event=next((e['title'] for e in EVENTS if e['id']==gm.pending),None),can_bargain=s.location=='downtown' and 'disguise' not in s.inventory and not s.won)
 def command(d):
-    global gm,mode,step,reply,pending
+    global gm,mode,step,reply,pending,opening_reaction
     op=d['op']; result=None
     if op=='new':
         mode=d['mode'] if d['mode'] in ('Normal','Presentation') else 'Presentation'
-        gm=new_game(mode);step=0;reply=None;pending=None
-    elif op=='next':step=min(len(opening),step+1)
-    elif op=='skip':step=len(opening)
+        gm=new_game(mode);step=0;reply=None;pending=None;opening_reaction=None
+    elif op=='next':step=min(len(opening),step+1);opening_reaction=None
+    elif op=='skip':step=len(opening);opening_reaction=None
+    elif op=='intro_response':
+        if step>=len(opening):raise ValueError('Introduction already complete')
+        choice=str(d.get('choice',''))
+        reactions={
+            'ask': 'You ask what happened. '+('Archibald admits his summoning spell selected the wrong successor.' if step==0 else 'Nobody knows why the former Dark Lord disappeared.'),
+            'accept': 'You reluctantly agree to take charge. The staff look relieved.',
+            'skeptical': 'You question the wisdom of this arrangement. Nobody offers a convincing answer.'}
+        if choice not in reactions:raise ValueError('Unknown introduction response')
+        opening_reaction=reactions[choice]
+    
     elif op=='speak':
         n=d['character']
         if n not in [c['id'] for c in snapshot()['cast']]:raise ValueError('Character unavailable')
         reply=(n,gm.speak(n,str(d['text'])[:1000]))
-    elif op=='act':execute(gm,d['action']);pending=None
-    elif op=='interpret':pending=interpret(gm,str(d['text'])[:1000])
-    elif op=='confirm':execute(gm,pending);pending=None
+    elif op=='act':
+        action=str(d.get('action',''))
+        execute(gm,action);pending=None;reply=None
+    elif op=='interpret':
+        try:pending=interpret(gm,str(d['text'])[:1000])
+        except Exception as exc:raise ValueError('Unable to interpret order; use the suggested actions or check Ollama.') from exc
+    elif op=='confirm':
+        if pending is None:raise ValueError('No proposed order')
+        execute(gm,pending);pending=None;reply=None
     elif op=='cancel':pending=None
     elif op=='event':
         if not gm.pending or d['choice'] not in ('help','exploit','ignore'):raise ValueError('No valid encounter')
@@ -66,7 +83,7 @@ def command(d):
         if gm.state.won or not any(q['id']==d['id'] and q['status']=='active' and q['destination']==gm.state.location for q in gm.quests):raise ValueError('Quest unavailable')
         gm.quest(d['id'])
     elif op=='save':gm.save(str(ROOT/'savegame.json'))
-    elif op=='load':gm=type(gm).load(str(ROOT/'savegame.json'));step=len(opening);reply=None;pending=None
+    elif op=='load':gm=type(gm).load(str(ROOT/'savegame.json'));step=len(opening);reply=None;pending=None;opening_reaction=None
     elif op=='settings':
         if d['provider'] not in ('ollama','offline','openai') or d['model'] not in ('qwen3:4b','qwen3:8b'):raise ValueError('Invalid provider')
         os.environ['LLM_PROVIDER']=d['provider'];os.environ['OLLAMA_MODEL']=d['model']
