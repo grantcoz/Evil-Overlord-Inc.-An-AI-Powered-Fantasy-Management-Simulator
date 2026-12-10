@@ -58,3 +58,35 @@ def test_invalid_confirmation():
     from pytest import raises
     with raises(ValueError):
         immersive.command({'op':'confirm'})
+
+def test_background_fallback_for_heist_route():
+    reset()
+    assert immersive.background_for('headquarters').endswith('/headquarters.jpg')
+    assert immersive.background_for('downtown').endswith('/square.jpg')
+    assert immersive.background_for('mages').endswith('/wizard_tower.png')
+    assert immersive.background_for('castle_gate').endswith('/castle_gate.jpg')
+    assert immersive.background_for('treasury').endswith('/treasury.jpg')
+
+def test_local_http_frontend_smoke():
+    from http.server import ThreadingHTTPServer
+    from threading import Thread
+    from urllib.request import urlopen, Request
+    import json
+    reset()
+    with ThreadingHTTPServer(('127.0.0.1',0),immersive.Handler) as server:
+        thread=Thread(target=server.serve_forever,daemon=True)
+        thread.start()
+        base='http://127.0.0.1:'+str(server.server_port)
+        try:
+            with urlopen(base+'/') as response:
+                html=response.read().decode()
+                assert 'EVIL OVERLORD INC.' in html
+            with urlopen(base+'/api/state') as response:
+                state=json.load(response)
+                assert state['location']=='Black Dominion HQ'
+            request=Request(base+'/api/command',data=json.dumps({'op':'skip'}).encode(),headers={'Content-Type':'application/json'})
+            with urlopen(request) as response:
+                assert json.load(response)['state']['opening'] is None
+        finally:
+            server.shutdown()
+            thread.join(timeout=5)
