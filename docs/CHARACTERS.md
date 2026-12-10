@@ -1,6 +1,6 @@
 # Evil Overlord Inc. — Character Bible
 
-**Last updated:** 2026-11-06  
+**Last updated:** 2026-12-09  
 **Legend:** **Confirmed** = established by user; **Proposed** = not yet canon; **Undecided** = unresolved.
 
 ## Gribble — Merchant / Quartermaster
@@ -65,3 +65,14 @@
 3. Lore retrieval can provide correct facts even when Archibald adds unreliable commentary.
 4. Do not use OCD or alcoholism solely as punchlines.
 5. Do not invent permanent backstory revelations without marking them as proposals or recording a deliberate design decision.
+
+## Approved visual direction — principal cast
+
+Use consistent full-body cel-shaded cartoon fantasy sprites, with transparent backgrounds and distinct silhouettes. Neutral assets live at `assets/characters/<id>/neutral.png`; expression variants preserve clothing, anatomy and accessories.
+
+- **Mordecai:** Black, crimson and gold military coat, skeletal face, silver hair, epaulets and strategic scrolls. Formal, contemplative posture.
+- **Gribble:** Olive, brown and brass merchant clothing, red scarf, goggles, coin, pouches and backpack. Charismatic salesman's gesture.
+- **Archibald:** Sapphire, ivory and gold robes, wild white hair and beard, goggles, spellbook and experimental magical equipment. Human; expressive, theatrical posture.
+- **Veyra:** Forest green, charcoal and brown scout clothing, braided hair, practical leather equipment and relaxed, skeptical expression. Her drinking is not her sole visual or narrative identity.
+
+The approved palette and personality direction guide subsequent expression sets; artwork does not establish new backstory or mechanics.
