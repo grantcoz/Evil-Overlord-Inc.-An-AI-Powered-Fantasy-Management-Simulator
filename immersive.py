@@ -12,6 +12,7 @@ from dialogue.hybrid import TOPICS
 from game.part1 import LOCATIONS, plan
 from game.advisors import negotiate, retrieve
 from ai.vgm import EVENTS
+from ai.world import EXTRA
 
 ROOT=Path(__file__).resolve().parent
 lock=RLock()
@@ -27,6 +28,21 @@ step=0
 reply=None
 pending=None
 opening_reaction=None
+# Reuse existing artwork for optional locations until dedicated background assets exist.
+BACKGROUND_ALIASES={'downtown':'square.jpg','mages':'wizard_tower.png','underworld':'tavern.jpg'}
+def background_for(location):
+    key=location
+    for _ in range(3):
+        if key in BACKGROUND_ALIASES:
+            candidate=ROOT/'assets'/'backgrounds'/BACKGROUND_ALIASES[key]
+        else:
+            candidate=ROOT/'assets'/'backgrounds'/(key+'.jpg')
+        if candidate.is_file():
+            return '/'+candidate.relative_to(ROOT).as_posix()
+        if key not in EXTRA:break
+        key=EXTRA[key][1]
+    return None
+
 def snapshot():
     s=gm.state
     profiles={**PROFILES,**gm.dynamic_npcs}
@@ -35,8 +51,7 @@ def snapshot():
     for n in names:
         p=portrait_path(n,reply[1].get('emotion','neutral') if reply and reply[0]==n else 'neutral')
         cast.append(dict(id=n,name=profiles[n]['name'],portrait='/'+p.relative_to(ROOT).as_posix() if p else None,topics=[label for _,label in TOPICS.get(n,[])],present=gm.positions.get(n)==s.location))
-    bg=ROOT/'assets'/'backgrounds'/(s.location+'.jpg')
-    return dict(mode=mode,provider=os.getenv('LLM_PROVIDER','ollama'),model=os.getenv('OLLAMA_MODEL','qwen3:4b'),location=LOCATIONS[s.location][0],background='/'+bg.relative_to(ROOT).as_posix() if bg.exists() else None,gold=s.gold,suspicion=s.suspicion,turn=s.turn,clock=str(gm.clock),won=s.won,cast=cast,opening=opening[step] if step<len(opening) else None,opening_reaction=opening_reaction,reply=reply,orders=[dict(id=a,label=l,p=gm.probability(a)) for a,l in legal_orders(gm).items()],pending=pending,inventory=s.inventory,flags=sorted(s.flags),log=s.log,memory=gm.memory,quests=gm.quests,assignment=gm.assignment,event=next((e['title'] for e in EVENTS if e['id']==gm.pending),None),can_bargain=s.location=='downtown' and 'disguise' not in s.inventory and not s.won)
+    return dict(mode=mode,provider=os.getenv('LLM_PROVIDER','ollama'),model=os.getenv('OLLAMA_MODEL','qwen3:4b'),location=LOCATIONS[s.location][0],background=background_for(s.location),gold=s.gold,suspicion=s.suspicion,turn=s.turn,clock=str(gm.clock),won=s.won,cast=cast,opening=opening[step] if step<len(opening) else None,opening_reaction=opening_reaction,reply=reply,orders=[dict(id=a,label=l,p=gm.probability(a)) for a,l in legal_orders(gm).items()],pending=pending,inventory=s.inventory,flags=sorted(s.flags),log=s.log,memory=gm.memory,quests=gm.quests,assignment=gm.assignment,event=next((e['title'] for e in EVENTS if e['id']==gm.pending),None),can_bargain=s.location=='downtown' and 'disguise' not in s.inventory and not s.won)
 def command(d):
     global gm,mode,step,reply,pending,opening_reaction
     op=d['op']; result=None
