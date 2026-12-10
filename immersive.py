@@ -65,10 +65,13 @@ def command(d):
     elif op=='intro_response':
         if step>=len(opening):raise ValueError('Introduction already complete')
         choice=str(d.get('choice',''))
-        reactions={
-            'ask': 'You ask what happened. '+('Archibald admits his summoning spell selected the wrong successor.' if step==0 else 'Nobody knows why the former Dark Lord disappeared.'),
-            'accept': 'You reluctantly agree to take charge. The staff look relieved.',
-            'skeptical': 'You question the wisdom of this arrangement. Nobody offers a convincing answer.'}
+        reactions_by_speaker={
+            'archibald': {'ask': "My succession spell summoned you instead of its intended target. A minor technicality!", 'accept': "Splendid! I shall call this a successful experiment.", 'skeptical': "Ridiculous? Certainly. Impossible? Apparently not."},
+            'mordecai': {'ask': "The former Overlord vanished. I have no reliable intelligence on his whereabouts.", 'accept': "Excellent. We can begin planning immediately.", 'skeptical': "Your objection is noted. Unfortunately, our alternatives are worse."},
+            'gribble': {'ask': "The old boss disappeared, and business has been terrible ever since.", 'accept': "Wonderful! Shall I open a company account in your name?", 'skeptical': "Ridiculous is our business model, boss."},
+            'veyra': {'ask': "Nobody knows where the old boss went. Believe me, I've looked.", 'accept': "Fine by me. Just give me a little notice before the next disaster.", 'skeptical': "Finally, someone around here with common sense."}
+        }
+        reactions=reactions_by_speaker[opening[step][0]]
         if choice not in reactions:raise ValueError('Unknown introduction response')
         opening_reaction=reactions[choice]
     
