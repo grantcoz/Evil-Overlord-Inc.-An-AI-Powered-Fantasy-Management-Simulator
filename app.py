@@ -71,86 +71,14 @@ provider=st.sidebar.selectbox('Dialogue provider',['ollama','offline','openai'])
 os.environ['LLM_PROVIDER']=provider
 if provider=='ollama':
     os.environ['OLLAMA_MODEL']=st.sidebar.selectbox('Local model',['qwen3:4b','qwen3:8b'])
-left,right=st.columns([2,1])
-with left:
-    st.subheader('📍 '+LOCATIONS[s.location][0]);st.write(LOCATIONS[s.location][1])
-    # Existing art is optional; never crash if the prototype lacks an asset.
-    if s.location == 'mages':
-        try:
-            from ui.scenes import render_scene
-            st.image(render_scene(),use_container_width=True)
-        except (FileNotFoundError,ImportError): pass
-    with st.expander('Mordecai’s strategic advice',expanded=mode=='Presentation'):
-        if st.button('Recommend next move',disabled=s.won):
-            st.write(recommendation(gm))
-    st.markdown('#### Give an order')
-    order=st.text_input('Describe one action',placeholder='Travel to Main Square')
-    if st.button('Interpret order',disabled=not order.strip() or provider=='offline' or s.won):
-        st.session_state.pending_order=None
-        try:
-            with st.spinner('Interpreting order...'):
-                st.session_state.pending_order=interpret(gm,order)
-            if not st.session_state.pending_order: st.info('No matching available action. Try a single action from the menu.')
-        except Exception as exc: st.warning('Order interpretation failed: '+type(exc).__name__)
-    pending=st.session_state.get('pending_order')
-    if pending in legal_orders(gm):
-        st.info('Proposed action: '+legal_orders(gm)[pending])
-        if st.button('Confirm order'):
-            st.session_state.pending_order=None
-            execute(gm,pending);st.rerun()
-        if st.button('Cancel order'):
-            st.session_state.pending_order=None;st.rerun()
-    st.markdown('#### Explore and act')
-    for action,label,_ in available(s):
-        if st.button(label+f' ({gm.probability(action):.0%})',key='act_'+action,disabled=s.won or (action=='scout' and gm.assignment is not None)):
-            gm.act(action);st.rerun()
-    if gm.pending:
-        e=next(e for e in EVENTS if e['id']==gm.pending)
-        st.warning(e['title'])
-        for choice in ('help','exploit','ignore'):
-            if st.button(choice.title(),key='event_'+choice):
-                gm.encounter(choice);st.rerun()
-    with st.expander('VGM inspector'):
-        st.write(gm.history[-10:]);st.write('Pending reconnaissance:',gm.assignment)
-        st.write(gm.candidates())
-    if s.location=='downtown' and 'disguise' not in s.inventory and not s.won:
-        bid=st.slider('Negotiate disguise price',15,40,25)
-        if st.button('Make offer',disabled=s.gold<bid):gm.bargain(bid);st.rerun()
-    st.markdown('#### Talk to characters')
-    profiles={**PROFILES,**gm.dynamic_npcs}
-    names=[n for n,p in profiles.items() if n in TOPICS or gm.positions.get(n,p['location'])==s.location]
-    st.write('**Side quests**')
-    for q in gm.quests:
-        st.write(q['title'], '—', LOCATIONS[q['destination']][0], '—', q['status'])
-        if q['status']=='active' and q['destination']==s.location and not s.won and st.button('Attempt '+q['title'],key=q['id']):gm.quest(q['id']);st.rerun()
-    character=st.selectbox('Character',names,format_func=lambda n:profiles[n]['name'])
-    if gm.positions.get(character)==s.location and not s.won:
-        for kind in ('encourage','criticize','apologize','praise'):
-            if st.button(kind.title(),key=kind):gm.relationship(character,kind);st.rerun()
-    options=TOPICS.get(character,[])
-    selected=st.selectbox('Suggested topic',['Free-form input']+[label for _,label in options])
-    custom=st.text_input('Or say anything')
-    if st.button('Speak',disabled=selected=='Free-form input' and not custom.strip()):
-        text=custom if selected=='Free-form input' else selected
-        with st.spinner('Generating dialogue...'):
-            st.session_state.talk=(character,gm.speak(character,text))
-    with st.expander('Conversation history'):
-        for message in gm.memory.get(character,[]):
-            st.chat_message(message['role']).write(message['content'])
-    if st.session_state.talk and st.session_state.talk[0] in profiles:
-        name,reply=st.session_state.talk
-        portrait=portrait_path(name,reply['emotion'])
-        if portrait is not None: st.image(str(portrait),width=220)
-        st.chat_message('assistant').write('**'+profiles[name]['name']+':** '+reply['reply'])
-        st.caption(reply['emotion']+' · '+reply['mode']+(' · '+str(reply['latency_ms'])+' ms' if 'latency_ms' in reply else ''))
-        if reply.get('error'): st.warning('Dialogue provider failed: '+reply['error']+'. Check Ollama or API configuration.')
-with right:
-    st.subheader('📋 Dominion ledger')
-    st.write(gm.clock)
-    st.metric('Gold',s.gold);st.metric('Suspicion',s.suspicion);st.metric('Turn',s.turn)
-    st.write('**Inventory:** '+(', '.join(s.inventory) or 'Empty'))
-    st.write('**Known opportunities:** '+(', '.join(sorted(s.flags)) or 'None yet'))
-    show_inspector=st.checkbox('Show AI inspector',value=False)
-    if show_inspector: render_inspector(gm)
-    st.markdown('#### Recent events')
-    for item in reversed(s.log[-6:]): st.caption('• '+item)
+from ui.panels import scene, exploration, advisors, journal, lab
+st.subheader(LOCATIONS[s.location][0])
+st.caption(LOCATIONS[s.location][1]+' · '+str(gm.clock))
+for col,label,value in zip(st.columns(3),('Gold','Suspicion','Turn'),(s.gold,s.suspicion,s.turn)):
+    col.metric(label,value)
+page=st.radio('Navigate',['Scene','Explore','Advisors','Journal','AI Lab'],horizontal=True,label_visibility='collapsed')
+if page=='Scene': scene(gm,provider)
+elif page=='Explore': exploration(gm,provider)
+elif page=='Advisors': advisors(gm,mode)
+elif page=='Journal': journal(gm)
+else: lab(gm)
