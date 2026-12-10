@@ -7,11 +7,14 @@ def generate(messages, name):
     if provider=='ollama':
         model=os.getenv('OLLAMA_MODEL','qwen3:4b')
         payload={'model':model,'messages':messages,'stream':False,'think':False,
-                 'format':'json','options':{'temperature':0.7,'num_predict':400,'num_ctx':4096}}
+                 'format':{'type':'object','properties':{'reply':{'type':'string'},'emotion':{'type':'string'}},'required':['reply','emotion'],'additionalProperties':False},'options':{'temperature':0.7,'num_predict':1024,'num_ctx':4096}}
         request=Request('http://127.0.0.1:11434/api/chat',data=json.dumps(payload).encode(),
                         headers={'Content-Type':'application/json'})
         with urlopen(request,timeout=90) as response:
-            return json.loads(response.read())['message']['content'], 'Ollama · '+model
+            data=json.loads(response.read())
+            content=data['message'].get('content','')
+            if not content.strip(): raise ValueError('Ollama returned empty dialogue; finish reason: '+str(data.get('done_reason','unknown')))
+            return content, 'Ollama · '+model
     if provider=='openai':
         from openai import OpenAI
         model=os.getenv('MODEL_'+name.upper(),os.getenv('OPENAI_MODEL','gpt-4o-mini'))
