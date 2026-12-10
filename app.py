@@ -1,6 +1,8 @@
 """Run from repository root: python -m streamlit run app.py"""
 import streamlit as st
 import os
+from ui.inspector import render_inspector
+from ui.presentation import new_game, portrait_path, recommendation
 from ai.orders import interpret, execute, legal_orders
 from game.part1 import LOCATIONS, available, apply, event, Part1State, plan
 from dialogue.hybrid import TOPICS, respond
@@ -12,7 +14,19 @@ from pathlib import Path
 
 st.set_page_config(page_title='Evil Overlord Inc. — Part I',layout='wide',page_icon='🏰')
 st.markdown("\n<style>\n.stApp {background: radial-gradient(ellipse at top, #30203d 0%, #17121e 55%, #100e16 100%); color:#f2e6d5;}\n[data-testid=\"stHeader\"] {background:transparent;}\n[data-testid=\"stSidebar\"] {background:#201729;}\nh1,h2,h3,h4 {color:#e8c58a !important; font-family:Georgia,serif;}\n.stButton > button {background:#39263f;color:#f7e7cf;border:1px solid #9b794c;border-radius:8px;}\n.stButton > button:hover {background:#59406a;color:#fff1cf;border-color:#e8c58a;}\n[data-testid=\"stChatMessage\"] {background:#261c30;border:1px solid #80613f;border-radius:12px;padding:16px;}\n[data-testid=\"stMetric\"] {background:#241b2d;border:1px solid #68523e;border-radius:10px;padding:12px;}\n[data-testid=\"stCaptionContainer\"] {color:#c9b6ce;}\n</style>\n",unsafe_allow_html=True)
-if 'gm' not in st.session_state: st.session_state.gm=GameMaster()
+mode=st.sidebar.radio('Game mode',['Presentation','Normal'])
+if 'gm' not in st.session_state or st.session_state.get('game_mode')!=mode:
+    st.session_state.gm=new_game(mode)
+    st.session_state.game_mode=mode
+    st.session_state.opening_step=0
+    st.session_state.talk=None
+    st.session_state.pending_order=None
+if st.sidebar.button('New game'):
+    st.session_state.gm=new_game(mode)
+    st.session_state.opening_step=0
+    st.session_state.talk=None
+    st.session_state.pending_order=None
+    st.rerun()
 gm=st.session_state.gm
 if 'talk' not in st.session_state: st.session_state.talk=None
 s=gm.state
@@ -29,10 +43,10 @@ if 'opening_step' not in st.session_state: st.session_state.opening_step=0
 if st.session_state.opening_step<len(opening):
     speaker,line=opening[st.session_state.opening_step]
     st.subheader('The summoning · Black Dominion HQ')
-    portrait=Path('assets/characters')/speaker.lower()/'neutral.png'
+    portrait=portrait_path(speaker.lower())
     art, dialogue=st.columns([1,2],vertical_alignment='center')
     with art:
-        if portrait.exists(): st.image(str(portrait),width=220)
+        if portrait is not None: st.image(str(portrait),width=220)
         else: st.markdown('### '+speaker)
     with dialogue:
         st.caption(f'Scene {st.session_state.opening_step+1} of {len(opening)}')
@@ -50,11 +64,9 @@ if s.won:
     st.write('Gribble: Excellent! Now, about my commission...')
     if st.button('Start over'):
         st.session_state.clear();st.rerun()
-if st.sidebar.button('Reset presentation demo'):
-    st.session_state.clear(); st.rerun()
 if st.sidebar.button('Save locally'):gm.save('savegame.json')
 if Path('savegame.json').exists() and st.sidebar.button('Load local save'):
-    st.session_state.gm=GameMaster.load('savegame.json');st.session_state.talk=None;st.rerun()
+    st.session_state.gm=GameMaster.load('savegame.json');st.session_state.talk=None;st.session_state.pending_order=None;st.rerun()
 provider=st.sidebar.selectbox('Dialogue provider',['ollama','offline','openai'])
 os.environ['LLM_PROVIDER']=provider
 if provider=='ollama':
@@ -68,6 +80,9 @@ with left:
             from ui.scenes import render_scene
             st.image(render_scene(),use_container_width=True)
         except (FileNotFoundError,ImportError): pass
+    with st.expander('Mordecai’s strategic advice',expanded=mode=='Presentation'):
+        if st.button('Recommend next move',disabled=s.won):
+            st.write(recommendation(gm))
     st.markdown('#### Give an order')
     order=st.text_input('Describe one action',placeholder='Travel to Main Square')
     if st.button('Interpret order',disabled=not order.strip() or provider=='offline' or s.won):
@@ -124,9 +139,8 @@ with left:
             st.chat_message(message['role']).write(message['content'])
     if st.session_state.talk and st.session_state.talk[0] in profiles:
         name,reply=st.session_state.talk
-        portrait=Path('assets/characters')/name/(reply['emotion']+'.png')
-        if not portrait.exists(): portrait=portrait.with_name('neutral.png')
-        if portrait.exists(): st.image(str(portrait),width=220)
+        portrait=portrait_path(name,reply['emotion'])
+        if portrait is not None: st.image(str(portrait),width=220)
         st.chat_message('assistant').write('**'+profiles[name]['name']+':** '+reply['reply'])
         st.caption(reply['emotion']+' · '+reply['mode']+(' · '+str(reply['latency_ms'])+' ms' if 'latency_ms' in reply else ''))
         if reply.get('error'): st.warning('Dialogue provider failed: '+reply['error']+'. Check Ollama or API configuration.')
@@ -137,38 +151,6 @@ with right:
     st.write('**Inventory:** '+(', '.join(s.inventory) or 'Empty'))
     st.write('**Known opportunities:** '+(', '.join(sorted(s.flags)) or 'None yet'))
     show_inspector=st.checkbox('Show AI inspector',value=False)
-    if show_inspector:
-        st.markdown('#### 🧠 Mordecai’s AI Inspector')
-        algorithm=st.selectbox('Search algorithm',['bfs','dfs','ucs','astar'],format_func=lambda x:{'bfs':'BFS (fewest actions)','dfs':'DFS (depth first)','ucs':'UCS (lowest cost)','astar':'A* (relaxed distance heuristic)'}[x])
-        if st.button('Calculate heist plan'):
-            result=plan(s,algorithm)
-            if result:
-                st.write(' → '.join(result['actions']))
-                st.json({'total_cost':result['cost'],'nodes_expanded':result['expanded'],'runtime_ms':round(result['ms'],3),'steps':len(result['actions'])})
-            else: st.warning('No plan found from this state.')
-        st.caption('A* estimates remaining travel plus minimum entry, theft and escape costs. All results are computed live.')
-        if st.button('Compare all four algorithms'):
-            rows=[]
-            for alg in ('bfs','dfs','ucs','astar'):
-                r=plan(s,alg)
-                if r: rows.append({'Algorithm':alg.upper(),'Actions':len(r['actions']),'Cost':r['cost'],'Expanded':r['expanded'],'ms':round(r['ms'],3)})
-            st.table(rows)
-        if st.button('Risk-aware search'):st.write(gm.risk_plan())
-        if st.button("Evaluate contingency policies"):st.write(gm.contingency())
-        with st.expander("NPC goals and relationships"):st.json(gm.social)
-        if st.button('Compare risk-aware plans'):
-            st.write(gm.advise())
-        with st.expander('Gribble: Bayesian negotiation lab'):
-            offer=st.slider('Offer for disguise',15,40,25)
-            accepted=st.number_input('Observed acceptances at this tier',0,100,0)
-            rejected=st.number_input('Observed rejections at this tier',0,100,0)
-            n=negotiate(offer,accepted,rejected)
-            st.metric('Posterior acceptance probability',f"{n['probability']:.1%}")
-            st.write('Expected profit:',round(n['expected_profit'],2),'gold')
-            st.caption('Illustrative prior; lab only, does not change inventory or gold.')
-        with st.expander('Archibald: lore retrieval lab'):
-            q=st.text_input('Ask about the world','What happened to the Dark Lord?')
-            for k,v in retrieve(q): st.write('**'+k+'**: '+v)
-            st.caption('Local lexical retrieval, not LLM generation.')
+    if show_inspector: render_inspector(gm)
     st.markdown('#### Recent events')
     for item in reversed(s.log[-6:]): st.caption('• '+item)
