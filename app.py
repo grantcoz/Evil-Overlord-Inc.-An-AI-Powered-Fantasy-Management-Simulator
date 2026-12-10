@@ -1,5 +1,6 @@
 """Run from repository root: python -m streamlit run app.py"""
 import streamlit as st
+import os
 from game.part1 import LOCATIONS, available, apply, event, Part1State, plan
 from dialogue.hybrid import TOPICS, respond
 from game.advisors import negotiate, retrieve
@@ -25,6 +26,10 @@ if st.sidebar.button('Reset presentation demo'):
 if st.sidebar.button('Save locally'):gm.save('savegame.json')
 if Path('savegame.json').exists() and st.sidebar.button('Load local save'):
     st.session_state.gm=GameMaster.load('savegame.json');st.session_state.talk=None;st.rerun()
+provider=st.sidebar.selectbox('Dialogue provider',['ollama','offline','openai'])
+os.environ['LLM_PROVIDER']=provider
+if provider=='ollama':
+    os.environ['OLLAMA_MODEL']=st.sidebar.selectbox('Local model',['qwen3:4b','qwen3:8b'])
 left,right=st.columns([2,1])
 with left:
     st.subheader('📍 '+LOCATIONS[s.location][0]);st.write(LOCATIONS[s.location][1])
@@ -66,14 +71,16 @@ with left:
     custom=st.text_input('Or say anything')
     if st.button('Speak'):
         text=custom if selected=='Free-form input' else selected
-        st.session_state.talk=(character,gm.speak(character,text))
+        with st.spinner('Generating dialogue...'):
+            st.session_state.talk=(character,gm.speak(character,text))
     if st.session_state.talk and st.session_state.talk[0] in profiles:
         name,reply=st.session_state.talk
         portrait=Path('assets/characters')/name/(reply['emotion']+'.png')
         if not portrait.exists(): portrait=portrait.with_name('neutral.png')
         if portrait.exists(): st.image(str(portrait),width=220)
         st.chat_message('assistant').write('**'+profiles[name]['name']+':** '+reply['reply'])
-        st.caption(reply['emotion']+' · '+reply['mode'])
+        st.caption(reply['emotion']+' · '+reply['mode']+(' · '+str(reply['latency_ms'])+' ms' if 'latency_ms' in reply else ''))
+        if reply.get('error'): st.warning('Dialogue provider failed: '+reply['error']+'. Check Ollama or API configuration.')
 with right:
     st.subheader('📋 Dominion ledger')
     st.write(gm.clock)
