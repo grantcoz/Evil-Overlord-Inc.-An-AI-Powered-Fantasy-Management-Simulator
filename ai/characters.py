@@ -19,6 +19,6 @@ def talk(name,text,state,history=()):
         if not isinstance(d.get('reply'),str) or not d['reply'].strip(): raise ValueError('Invalid dialogue response')
         result.update(reply=d['reply'][:1500],emotion=d.get('emotion') if d.get('emotion') in EMOTIONS else 'neutral',mode=mode)
     except Exception as exc:
-        result.update(mode='offline fallback',error=type(exc).__name__)
+        result.update(mode='offline fallback',error=type(exc).__name__ + (': '+str(exc) if isinstance(exc, ValueError) else ''))
     result['latency_ms']=round((time.monotonic()-start)*1000)
     return result
