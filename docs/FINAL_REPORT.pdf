@@ -1,0 +1,222 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 4 /Kids [6 0 R 8 0 R 10 0 R 12 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 4233 >>
+stream
+BT /F2 19 Tf 1 0 0 1 54 738 Tm (Evil Overlord Inc.: An AI-Powered Fantasy) Tj ET
+BT /F2 19 Tf 1 0 0 1 54 714 Tm (Management Simulator) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 690 Tm (Brendon Cozzens | CPSC 481: Artificial Intelligence | California State University,) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 674 Tm (Fullerton | December 18, 2026) Tj ET
+BT /F2 15 Tf 1 0 0 1 54 643 Tm (1. Problem statement) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 623 Tm (Traditional scripted games constrain interactions to predetermined branches. This) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 607 Tm (project investigates how classical AI planning, probabilistic reasoning and) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 591 Tm (natural-language interaction can support a reactive fantasy management game without) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 575 Tm (allowing generated dialogue to corrupt game rules. The player is accidentally) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 559 Tm (summoned to replace a missing Dark Lord and inherits a dysfunctional organization.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 543 Tm (The implemented Part I mission, A Crown for a Clown, requires obtaining the royal) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 527 Tm (crown and returning to headquarters. Players can gather intelligence, purchase a) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 511 Tm (disguise, commission magic, bribe a contact or help a guard. The objective is a) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 495 Tm (playable vertical slice with inspectable AI decisions, not a complete commercial) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 479 Tm (campaign.) Tj ET
+BT /F2 15 Tf 1 0 0 1 54 448 Tm (2. Approach) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 428 Tm (The original contribution is a custom Virtual Game Master \(VGM\) integrating) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 412 Tm (symbolic rules, stochastic outcomes, specialist algorithms and persistent world) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 396 Tm (state. It is a model-based hybrid AI agent rather than a trained neural network.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 380 Tm (The deterministic planning state contains location, gold, inventory and mission) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 364 Tm (flags; the live state additionally tracks suspicion, turn and narrative history.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 348 Tm (Actions have explicit preconditions, effects and nonnegative weights. The goal is) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 332 Tm (possession of the crown at headquarters.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 309 Tm (Mordecai implements breadth-first search \(BFS\), depth-first search \(DFS\),) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 293 Tm (uniform-cost search \(UCS\) and A*. BFS minimizes action count; DFS explores deeply) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 277 Tm (without an optimality guarantee; UCS prioritizes accumulated cost g\(n\); A* uses) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 261 Tm (f\(n\)=g\(n\)+h\(n\). The heuristic estimates remaining travel and crown) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 245 Tm (acquisition/escape costs using a relaxed location graph. Search keys omit suspicion) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 229 Tm (and turn because they do not determine legal actions in the deterministic planner.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 213 Tm (Action weights are abstract costs, distinct from gold expenditure. Risk-aware) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 197 Tm (advice supplements deterministic plans with conditional success estimates and cost;) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 181 Tm (these are model estimates, not observed frequencies.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 158 Tm (The VGM validates actions and computes success probabilities using p=1/\(1+exp\(-z\)\),) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 142 Tm (where z starts at the log-odds of an authored base probability and is adjusted by) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 126 Tm (suspicion and applicable character conditions. For example, scouting begins at) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 110 Tm (0.78, with suspicion coefficient -0.08, trust coefficient 0.02 and fatigue) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 94 Tm (coefficient -0.025. Advanced modifiers include respect, stress, resentment and) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 78 Tm (energy. Weights are hand-authored, not fitted to training data. For uncertain) Tj ET
+BT /F1 9 Tf 1 0 0 1 54 35 Tm (CPSC 481 | Brendon Cozzens) Tj ET
+BT /F1 9 Tf 1 0 0 1 530 35 Tm (1) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 4455 >>
+stream
+BT /F1 11 Tf 1 0 0 1 54 738 Tm (actions, critical success, success, partial success, failure and critical failure) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 722 Tm (receive probabilities 0.1p, 0.7p, 0.2p, 0.85\(1-p\) and 0.15\(1-p\). Outcomes are) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 706 Tm (sampled and applied by the engine; failures can increase suspicion without granting) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 690 Tm (the intended effect.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 667 Tm (Gribble uses Beta-Bernoulli inference for offer acceptance. Given prior Beta\(a,b\)) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 651 Tm (and A accepted and R rejected observations, the predictive probability is) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 635 Tm (\(a+A\)/\(a+b+A+R\). A 25-gold offer starts at Beta\(4,3\), or 57.14% acceptance; five) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 619 Tm (additional acceptances would yield 75%. Expected profit is p times \(offer minus) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 603 Tm (12\). These priors are authored and the example is analytical, not a human) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 587 Tm (negotiation experiment.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 564 Tm (Archibald retrieves up to two relevant entries from a five-entry authored lore) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 548 Tm (dictionary using token overlap, then supplies relevant context for dialogue. Qwen3) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 532 Tm (through Ollama supports free-text conversations; offline responses and an authored) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 516 Tm (canon safeguard are available. Natural-language orders must map to legal actions) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 500 Tm (and cannot directly mutate state. Veyra's scouting uses a delayed assignment and) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 484 Tm (probabilistic resolution; successful reconnaissance makes a stealth route) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 468 Tm (available. NPC goals are selected by utility scores for work, rest, socializing and) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 452 Tm (applicable scouting. The advanced VGM also evaluates first actions with 24 Monte) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 436 Tm (Carlo trials per action, a 16-step horizon and adaptive UCS replanning. This) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 420 Tm (abstract rollout excludes autonomous events and delayed scouting and does not) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 404 Tm (modify live state.) Tj ET
+BT /F2 15 Tf 1 0 0 1 54 373 Tm (3. Software description) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 353 Tm (The active interface is a local browser application served by Python's) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 337 Tm (standard-library HTTP server, with HTML, CSS and JavaScript. The player interacts) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 321 Tm (through dialogue, navigation, advisor panels and an AI Inspector exposing search,) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 305 Tm (probabilities and decisions. The VGM is the authoritative controller for legal) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 289 Tm (transitions, outcomes, encounters, relationships and mission progression. The world) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 273 Tm (contains authored locations, NPC profiles, encounter templates and lore. A) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 257 Tm (Streamlit interface remains an alternative prototype; Pillow supports artwork,) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 241 Tm (pytest supports automated tests, and the optional OpenAI library supports an) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 225 Tm (alternative dialogue provider. Ollama and Qwen3 are external pretrained components,) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 209 Tm (not original trained models.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 186 Tm (Architecture \(logical input/output relationships\):) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 170 Tm (    Player <-> Browser interface <-> Virtual Game Master) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 156 Tm (                                      |-- Search / Mordecai) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 142 Tm (                                      |-- Bayesian inference / Gribble) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 128 Tm (                                      |-- Lore + dialogue / Archibald <-> Qwen3) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 114 Tm (                                      |-- Scouting / Veyra) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 100 Tm (                                      |-- World state, encounters, NPCs) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 86 Tm (                                      +--> AI Inspector --> Player) Tj ET
+BT /F1 9 Tf 1 0 0 1 54 35 Tm (CPSC 481 | Brendon Cozzens) Tj ET
+BT /F1 9 Tf 1 0 0 1 530 35 Tm (2) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 4012 >>
+stream
+BT /F1 11 Tf 1 0 0 1 54 738 Tm (Repository layout: ai/ contains VGM and character logic; game/ contains mission) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 722 Tm (rules, state and advisor algorithms; ui/ contains interface code; data/ and assets/) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 706 Tm (contain authored game content and artwork; evaluation/ contains experiment scripts) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 690 Tm (and CSV results; tests/ contains correctness checks. immersive.py launches the) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 674 Tm (active interface; requirements.txt lists dependencies. No external training dataset) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 658 Tm (is required. Run python -m pip install -r requirements.txt, python -m pytest -q,) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 642 Tm (and python immersive.py. Open http://127.0.0.1:8765/ if necessary. Offline dialogue) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 626 Tm (avoids the need for model installation or API credentials.) Tj ET
+BT /F2 15 Tf 1 0 0 1 54 595 Tm (4. Evaluation) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 575 Tm (A single presentation benchmark compared deterministic search from the initial) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 559 Tm (mission state. The recorded values were:) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 536 Tm (| Algorithm | Actions | Cost | Counted nodes | Runtime \(ms\) |) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 522 Tm (| BFS | 6 | 13 | 177 | 7.30 |) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 508 Tm (| DFS | 6 | 14 | 12 | 0.56 |) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 494 Tm (| UCS | 8 | 12 | 368 | 14.67 |) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 480 Tm (| A* | 8 | 12 | 46 | 2.91 |) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 459 Tm (The implementation counts processed nodes including the goal. A* matched UCS's cost) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 443 Tm (while processing 87.5% fewer nodes and taking about one-fifth of its measured) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 427 Tm (runtime. DFS was fastest in this particular run but had the highest cost. These are) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 411 Tm (individual timing measurements, not averages or guarantees of performance across) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 395 Tm (scenarios.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 372 Tm (A second experiment used evaluation/run.py and the committed) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 356 Tm (evaluation/results.csv. Thirty seeded trials per algorithm \(seeds 0-29\) ran the) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 340 Tm (AdvancedMaster with adaptive replanning and a maximum of 40 action iterations.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 324 Tm (Optional encounters were not actively pursued. DFS was not included in this) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 308 Tm (experiment.) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 285 Tm (| Algorithm | Wins / trials | Mean turns | Mean action cost |) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 271 Tm (| BFS | 30/30 | 9.87 | 18.70 |) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 257 Tm (| UCS | 30/30 | 8.80 | 13.63 |) Tj ET
+BT /F3 9 Tf 1 0 0 1 54 243 Tm (| A* | 30/30 | 8.80 | 13.63 |) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 222 Tm (All 90 trials succeeded under these conditions. UCS and A* reduced mean turns by) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 206 Tm (10.8% and mean action cost by 27.1% relative to BFS. Their equal aggregate results) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 190 Tm (do not establish equivalence in all game states. The experiment measures) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 174 Tm (performance under the authored simulator, not human player performance. The) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 158 Tm (recorded pre-submission development test run passed 33 automated tests; this report) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 142 Tm (does not claim a new test run. Preliminary manual playtesting demonstrated) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 126 Tm (navigation, advisor interaction and encounter outcomes. No controlled human study,) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 110 Tm (probability calibration experiment or quantitative RAG accuracy comparison was) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 94 Tm (completed.) Tj ET
+BT /F1 9 Tf 1 0 0 1 54 35 Tm (CPSC 481 | Brendon Cozzens) Tj ET
+BT /F1 9 Tf 1 0 0 1 530 35 Tm (3) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 3062 >>
+stream
+BT /F2 15 Tf 1 0 0 1 54 730 Tm (5. Conclusion and future work) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 710 Tm (The project demonstrates that a deterministic planning model can be combined with) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 694 Tm (stochastic execution, adaptive replanning and conversational interaction while) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 678 Tm (preserving explicit game rules. A* provided the strongest balance of cost and) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 662 Tm (search effort in the recorded benchmark. The principal challenges were maintaining) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 646 Tm (consistent story facts, preventing generated text from bypassing legal transitions) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 630 Tm (and reconciling deterministic plans with uncertain live outcomes. Future work) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 614 Tm (includes broader player testing, more diverse starting states and seeds, repeated) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 598 Tm (timing benchmarks, systematic heuristic verification, calibrated probability) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 582 Tm (models, quantitative lore accuracy and latency tests, improved NPC autonomy and) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 566 Tm (additional campaign chapters.) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 543 Tm (Post-presentation status: the report documents the current main-branch) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 527 Tm (implementation and committed evaluation CSV. The presentation results remain) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 511 Tm (consistent with the committed aggregate outcomes. No additional gameplay changes) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 495 Tm (after the presentation are asserted here because the exact post-presentation change) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 479 Tm (history has not been independently established.) Tj ET
+BT /F2 15 Tf 1 0 0 1 54 448 Tm (6. References and source availability) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 428 Tm (Russell, S. and Norvig, P. Artificial Intelligence: A Modern Approach, 4th ed.,) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 412 Tm (Pearson, 2021 \(general AI background\).) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 396 Tm (Hart, P. E., Nilsson, N. J., and Raphael, B. A Formal Basis for the Heuristic) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 380 Tm (Determination of Minimum Cost Paths. IEEE Transactions on Systems Science and) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 364 Tm (Cybernetics, 4\(2\), 100-107, 1968 \(A* background\).) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 348 Tm (Python documentation: https://docs.python.org/3/) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 332 Tm (Ollama documentation: https://docs.ollama.com/) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 316 Tm (Qwen3 model: https://ollama.com/library/qwen3) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 300 Tm (pytest documentation: https://docs.pytest.org/) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 284 Tm (Project source code, authored data, assets, README and evaluation results:) Tj ET
+BT /F1 11 Tf 1 0 0 1 54 268 Tm (https://github.com/grantcoz/Evil-Overlord-Inc.-An-AI-Powered-Fantasy-Management-Simulator) Tj ET
+BT /F1 9 Tf 1 0 0 1 54 35 Tm (CPSC 481 | Brendon Cozzens) Tj ET
+BT /F1 9 Tf 1 0 0 1 530 35 Tm (4) Tj ET
+endstream
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000135 00000 n 
+0000000205 00000 n 
+0000000280 00000 n 
+0000000348 00000 n 
+0000000494 00000 n 
+0000004778 00000 n 
+0000004924 00000 n 
+0000009430 00000 n 
+0000009578 00000 n 
+0000013642 00000 n 
+0000013790 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+16904
+%%EOF
